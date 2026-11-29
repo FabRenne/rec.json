@@ -1,0 +1,937 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tutoriel Navigation 3</title>
+<meta name="description" content="Tutoriel complet sur Jetpack Navigation 3 pour Compose : concepts, back stack, NavDisplay, arguments, état, animations, scènes adaptatives, onglets et migration.">
+<style>
+:root{
+  --bg:#f7f8fa; --surface:#ffffff; --surface-2:#eef1f5; --text:#1b1f24; --muted:#5b6573;
+  --border:#dde2e8; --accent:#2f6feb; --accent-soft:#e3ecfd; --green:#1f8a4c; --green-soft:#e2f4ea;
+  --orange:#b85c00; --orange-soft:#fdf0e1; --red:#c0392b; --red-soft:#fbe7e5; --purple:#7a43c9; --purple-soft:#f0e8fb;
+  --code-bg:#0f1720; --code-text:#e6edf3; --k:#ff7b72; --s:#a5d6ff; --c:#8b949e; --a:#d2a8ff; --t:#ffa657; --n:#79c0ff; --f:#7ee787;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 4px 16px rgba(0,0,0,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0d1117; --surface:#161b22; --surface-2:#1f2630; --text:#e6edf3; --muted:#9aa5b1;
+    --border:#2b333d; --accent:#6ea2ff; --accent-soft:#1a2740; --green:#4cc38a; --green-soft:#12291d;
+    --orange:#f0a050; --orange-soft:#2e2112; --red:#ff7b72; --red-soft:#341816; --purple:#b892ff; --purple-soft:#251a38;
+    --code-bg:#0a0e14; --shadow:none;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0d1117; --surface:#161b22; --surface-2:#1f2630; --text:#e6edf3; --muted:#9aa5b1;
+  --border:#2b333d; --accent:#6ea2ff; --accent-soft:#1a2740; --green:#4cc38a; --green-soft:#12291d;
+  --orange:#f0a050; --orange-soft:#2e2112; --red:#ff7b72; --red-soft:#341816; --purple:#b892ff; --purple-soft:#251a38;
+  --code-bg:#0a0e14; --shadow:none;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;}
+a{color:var(--accent)}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1200px;margin:0 auto;gap:40px;padding:0 24px}
+nav.toc{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:32px 0}
+nav.toc h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 12px}
+nav.toc ol{list-style:none;padding:0;margin:0;counter-reset:t}
+nav.toc li{counter-increment:t}
+nav.toc a{display:block;padding:5px 10px;border-radius:6px;color:var(--muted);text-decoration:none;font-size:14px}
+nav.toc a::before{content:counter(t) ". ";color:var(--accent);font-weight:600}
+nav.toc a:hover,nav.toc a.active{background:var(--accent-soft);color:var(--text)}
+main{padding:32px 0 80px;min-width:0}
+header.hero{padding:28px 0 12px;border-bottom:1px solid var(--border);margin-bottom:12px}
+.badge{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--accent-soft);color:var(--accent);margin-right:6px}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.15;margin:14px 0 10px;letter-spacing:-.02em}
+.lead{font-size:18px;color:var(--muted);max-width:720px;margin:0 0 16px}
+section{padding-top:28px}
+h2{font-size:26px;margin:28px 0 10px;letter-spacing:-.01em;scroll-margin-top:16px}
+h2 .num{color:var(--accent);margin-right:8px}
+h3{font-size:19px;margin:24px 0 8px}
+p,li{max-width:780px}
+code{font-family:ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace;font-size:.88em}
+:not(pre)>code{overflow-wrap:anywhere;background:var(--surface-2);padding:2px 6px;border-radius:5px;border:1px solid var(--border)}
+.codeblock{position:relative;margin:16px 0 20px;border-radius:10px;overflow:hidden;background:var(--code-bg);box-shadow:var(--shadow)}
+.codeblock .bar{display:flex;justify-content:space-between;align-items:center;padding:7px 12px;background:rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.07);font:12px ui-monospace,Menlo,monospace;color:#8b949e}
+.codeblock button{background:transparent;border:1px solid rgba(255,255,255,.15);color:#c9d1d9;border-radius:5px;font-size:12px;padding:2px 9px;cursor:pointer}
+.codeblock button:hover{background:rgba(255,255,255,.08)}
+pre{margin:0;padding:14px 16px;overflow-x:auto;color:var(--code-text);font-size:13.5px;line-height:1.6}
+pre .k{color:var(--k)} pre .s{color:var(--s)} pre .c{color:var(--c);font-style:italic} pre .a{color:var(--a)} pre .t{color:var(--t)} pre .n{color:var(--n)} pre .f{color:var(--f)}
+.callout{border-left:4px solid var(--accent);background:var(--accent-soft);padding:12px 16px;border-radius:0 8px 8px 0;margin:16px 0;max-width:780px}
+.callout.tip{border-color:var(--green);background:var(--green-soft)}
+.callout.warn{border-color:var(--orange);background:var(--orange-soft)}
+.callout strong:first-child{display:block;margin-bottom:2px}
+figure{margin:20px 0 24px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;box-shadow:var(--shadow)}
+figure svg{display:block;width:100%;height:auto;max-width:880px;margin:0 auto}
+figcaption{font-size:14px;color:var(--muted);margin-top:10px;text-align:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:16px 0}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 16px;box-shadow:var(--shadow)}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0;font-size:14px;color:var(--muted)}
+.table-wrap{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px;background:var(--surface);border-radius:10px;overflow:hidden}
+th,td{border-bottom:1px solid var(--border);padding:9px 12px;text-align:left;vertical-align:top}
+th{background:var(--surface-2);font-weight:600}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{counter-increment:s;position:relative;padding-left:40px;margin:10px 0}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-size:13px;font-weight:700;display:grid;place-items:center}
+/* SVG theming */
+.svg-box{fill:var(--surface-2);stroke:var(--border)}
+.svg-accent{fill:var(--accent-soft);stroke:var(--accent)}
+.svg-green{fill:var(--green-soft);stroke:var(--green)}
+.svg-orange{fill:var(--orange-soft);stroke:var(--orange)}
+.svg-purple{fill:var(--purple-soft);stroke:var(--purple)}
+.svg-red{fill:var(--red-soft);stroke:var(--red)}
+.svg-text{fill:var(--text);font:600 14px system-ui,sans-serif}
+.svg-sub{fill:var(--muted);font:12px system-ui,sans-serif}
+.svg-mono{fill:var(--text);font:12.5px ui-monospace,Menlo,monospace}
+.svg-line{stroke:var(--muted);stroke-width:1.6;fill:none}
+.svg-phone{fill:var(--surface);stroke:var(--text);stroke-width:2}
+.theme-toggle{position:fixed;top:14px;right:14px;z-index:5;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:99px;padding:6px 12px;font-size:13px;cursor:pointer;box-shadow:var(--shadow)}
+footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--border);color:var(--muted);font-size:14px}
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr;padding:0 16px;gap:0}
+  nav.toc{position:static;max-height:none;padding:20px 0 0;border-bottom:1px solid var(--border)}
+  nav.toc ol{columns:2;column-gap:12px}
+  main{padding-top:8px}
+}
+@media (max-width:520px){ nav.toc ol{columns:1} pre{font-size:12.5px} }
+</style>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle" aria-label="Changer de thème">◐ Thème</button>
+<div class="layout">
+<nav class="toc" aria-label="Sommaire">
+  <h2>Sommaire</h2>
+  <ol>
+    <li><a href="#intro">Pourquoi Navigation 3 ?</a></li>
+    <li><a href="#concepts">Les concepts clés</a></li>
+    <li><a href="#install">Installation</a></li>
+    <li><a href="#premier">Premier écran</a></li>
+    <li><a href="#args">Passer des arguments</a></li>
+    <li><a href="#naviguer">Opérations de navigation</a></li>
+    <li><a href="#etat">État & ViewModel</a></li>
+    <li><a href="#anim">Animations</a></li>
+    <li><a href="#scenes">Scènes adaptatives</a></li>
+    <li><a href="#onglets">Barre d'onglets</a></li>
+    <li><a href="#tests">Tests</a></li>
+    <li><a href="#migration">Migrer depuis Nav 2</a></li>
+    <li><a href="#recap">Récapitulatif</a></li>
+  </ol>
+</nav>
+
+<main>
+<header class="hero">
+  <span class="badge">Jetpack Compose</span><span class="badge">androidx.navigation3</span>
+  <h1>Navigation 3 pour Compose, pas à pas</h1>
+  <p class="lead">Un guide pratique pour construire la navigation d'une application Android avec Navigation 3 : la pile de navigation devient une simple liste que vous possédez, et l'interface s'affiche en fonction de cette liste.</p>
+</header>
+
+<!-- 1 -->
+<section id="intro">
+<h2><span class="num">1.</span>Pourquoi Navigation 3 ?</h2>
+<p>Navigation Compose (Nav 2) a été conçue à l'origine pour les Fragments. Le <code>NavController</code> y possède la pile de navigation en interne : vous lui envoyez des ordres (<code>navigate()</code>, <code>popBackStack()</code>) et vous observez le résultat.</p>
+<p><strong>Navigation 3</strong> repart de zéro pour Compose, avec une idée simple : <em>la pile de navigation est un état</em>. C'est une liste observable que vous créez et modifiez vous-même ; la bibliothèque se contente de l'afficher.</p>
+
+<figure>
+<svg viewBox="0 0 860 250" role="img" aria-label="Comparaison Nav 2 et Nav 3">
+  <text x="200" y="24" text-anchor="middle" class="svg-text">Navigation 2</text>
+  <text x="640" y="24" text-anchor="middle" class="svg-text">Navigation 3</text>
+  <line x1="430" y1="10" x2="430" y2="240" class="svg-line" stroke-dasharray="4 4"/>
+  <!-- Nav2 -->
+  <rect x="40" y="50" width="120" height="50" rx="8" class="svg-box"/>
+  <text x="100" y="80" text-anchor="middle" class="svg-text">Votre code</text>
+  <rect x="240" y="50" width="150" height="120" rx="10" class="svg-orange"/>
+  <text x="315" y="74" text-anchor="middle" class="svg-text">NavController</text>
+  <rect x="262" y="88" width="106" height="20" rx="4" class="svg-box"/><text x="315" y="102" text-anchor="middle" class="svg-sub">pile interne 🔒</text>
+  <rect x="262" y="112" width="106" height="20" rx="4" class="svg-box"/>
+  <rect x="262" y="136" width="106" height="20" rx="4" class="svg-box"/>
+  <path d="M160 70 H236" class="svg-line" marker-end="url(#arr)"/>
+  <text x="198" y="62" text-anchor="middle" class="svg-sub">navigate()</text>
+  <path d="M240 150 H160 V104" class="svg-line" marker-end="url(#arr)" stroke-dasharray="4 3"/>
+  <text x="120" y="160" text-anchor="middle" class="svg-sub">observer</text>
+  <text x="200" y="210" text-anchor="middle" class="svg-sub">La bibliothèque possède la pile.</text>
+  <!-- Nav3 -->
+  <rect x="470" y="50" width="150" height="120" rx="10" class="svg-green"/>
+  <text x="545" y="74" text-anchor="middle" class="svg-text">Votre back stack</text>
+  <rect x="492" y="88" width="106" height="20" rx="4" class="svg-box"/><text x="545" y="102" text-anchor="middle" class="svg-mono">Home</text>
+  <rect x="492" y="112" width="106" height="20" rx="4" class="svg-box"/><text x="545" y="126" text-anchor="middle" class="svg-mono">Produit(42)</text>
+  <rect x="492" y="136" width="106" height="20" rx="4" class="svg-accent"/><text x="545" y="150" text-anchor="middle" class="svg-mono">Panier</text>
+  <rect x="690" y="80" width="130" height="60" rx="10" class="svg-accent"/>
+  <text x="755" y="106" text-anchor="middle" class="svg-text">NavDisplay</text>
+  <text x="755" y="124" text-anchor="middle" class="svg-sub">affiche la liste</text>
+  <path d="M620 110 H686" class="svg-line" marker-end="url(#arr)"/>
+  <text x="653" y="102" text-anchor="middle" class="svg-sub">lit</text>
+  <text x="640" y="210" text-anchor="middle" class="svg-sub">Vous possédez la pile : add(), removeLastOrNull()…</text>
+  <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor" style="fill:var(--muted)"/></marker></defs>
+</svg>
+<figcaption>Nav 2 : on donne des ordres à un contrôleur. Nav 3 : on modifie une liste, et l'interface suit.</figcaption>
+</figure>
+
+<div class="grid">
+  <div class="card"><h4>🧩 Vous possédez la pile</h4><p>Une <code>SnapshotStateList</code> que vous manipulez comme n'importe quelle liste Kotlin.</p></div>
+  <div class="card"><h4>📐 Mise en page adaptative</h4><p>Les <em>scènes</em> affichent plusieurs entrées à la fois (liste + détail) sur tablette et pliable.</p></div>
+  <div class="card"><h4>🔑 Clés typées</h4><p>Les destinations sont des classes Kotlin, plus de routes en chaînes de caractères.</p></div>
+  <div class="card"><h4>🧱 Composable et extensible</h4><p>Blocs simples : vous pouvez remplacer chacun par votre propre implémentation.</p></div>
+</div>
+</section>
+
+<!-- 2 -->
+<section id="concepts">
+<h2><span class="num">2.</span>Les concepts clés</h2>
+<p>Navigation 3 repose sur cinq briques. Retenez ce schéma, tout le reste en découle.</p>
+
+<figure>
+<svg viewBox="0 0 860 300" role="img" aria-label="Architecture de Navigation 3">
+  <defs><marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--muted)"/></marker></defs>
+  <!-- keys -->
+  <rect x="20" y="40" width="160" height="200" rx="12" class="svg-green"/>
+  <text x="100" y="64" text-anchor="middle" class="svg-text">① Back stack</text>
+  <text x="100" y="82" text-anchor="middle" class="svg-sub">List&lt;NavKey&gt;</text>
+  <rect x="40" y="96" width="120" height="30" rx="6" class="svg-box"/><text x="100" y="116" text-anchor="middle" class="svg-mono">Home</text>
+  <rect x="40" y="132" width="120" height="30" rx="6" class="svg-box"/><text x="100" y="152" text-anchor="middle" class="svg-mono">Liste</text>
+  <rect x="40" y="168" width="120" height="30" rx="6" class="svg-accent"/><text x="100" y="188" text-anchor="middle" class="svg-mono">Detail("7")</text>
+  <text x="100" y="224" text-anchor="middle" class="svg-sub">② chaque élément = une clé</text>
+  <!-- entryProvider -->
+  <rect x="240" y="90" width="170" height="100" rx="12" class="svg-orange"/>
+  <text x="325" y="122" text-anchor="middle" class="svg-text">③ entryProvider</text>
+  <text x="325" y="142" text-anchor="middle" class="svg-sub">clé  →  NavEntry</text>
+  <text x="325" y="160" text-anchor="middle" class="svg-sub">(clé + contenu composable)</text>
+  <path d="M180 140 H236" class="svg-line" marker-end="url(#arr2)"/>
+  <!-- scene strategy -->
+  <rect x="470" y="90" width="170" height="100" rx="12" class="svg-purple"/>
+  <text x="555" y="122" text-anchor="middle" class="svg-text">④ SceneStrategy</text>
+  <text x="555" y="142" text-anchor="middle" class="svg-sub">quelles entrées afficher</text>
+  <text x="555" y="160" text-anchor="middle" class="svg-sub">et comment les disposer</text>
+  <path d="M410 140 H466" class="svg-line" marker-end="url(#arr2)"/>
+  <!-- NavDisplay -->
+  <rect x="700" y="40" width="140" height="200" rx="18" class="svg-phone"/>
+  <rect x="712" y="58" width="116" height="164" rx="8" class="svg-accent"/>
+  <text x="770" y="128" text-anchor="middle" class="svg-text">⑤ NavDisplay</text>
+  <text x="770" y="148" text-anchor="middle" class="svg-sub">écran Detail("7")</text>
+  <path d="M640 140 H696" class="svg-line" marker-end="url(#arr2)"/>
+  <!-- back -->
+  <path d="M770 240 V275 H100 V244" class="svg-line" stroke-dasharray="5 4" marker-end="url(#arr2)"/>
+  <text x="435" y="268" text-anchor="middle" class="svg-sub">Geste retour → onBack() → backStack.removeLastOrNull()</text>
+</svg>
+<figcaption>Flux de données : la liste de clés est transformée en entrées, organisées en scène, puis affichées par <code>NavDisplay</code>.</figcaption>
+</figure>
+
+<div class="table-wrap"><table>
+<tr><th>Brique</th><th>Rôle</th><th>Type / fonction</th></tr>
+<tr><td>Clé</td><td>Identifie une destination et porte ses arguments.</td><td><code>NavKey</code> (classe <code>@Serializable</code>)</td></tr>
+<tr><td>Back stack</td><td>Liste ordonnée des clés ; le dernier élément est l'écran visible.</td><td><code>rememberNavBackStack()</code> → <code>NavBackStack</code></td></tr>
+<tr><td>Entrée</td><td>Associe une clé à son contenu composable et à des métadonnées.</td><td><code>NavEntry</code></td></tr>
+<tr><td>Fournisseur d'entrées</td><td>Fonction qui transforme une clé en <code>NavEntry</code>.</td><td><code>entryProvider { entry&lt;K&gt; { … } }</code></td></tr>
+<tr><td>Scène</td><td>Décide combien d'entrées s'affichent ensemble et leur disposition.</td><td><code>SceneStrategy</code>, <code>Scene</code></td></tr>
+<tr><td>Affichage</td><td>Observe la pile, gère le retour et les animations.</td><td><code>NavDisplay</code></td></tr>
+</table></div>
+</section>
+
+<!-- 3 -->
+<section id="install">
+<h2><span class="num">3.</span>Installation</h2>
+<p>Ajoutez les dépendances dans le catalogue de versions, puis dans le module <code>app</code>. Le plugin de sérialisation Kotlin est nécessaire pour que les clés puissent être sauvegardées.</p>
+
+<div class="codeblock"><div class="bar"><span>gradle/libs.versions.toml</span><button>Copier</button></div><pre><code class="lang-toml">[versions]
+nav3 = "1.0.0"
+lifecycleNav3 = "2.10.0"
+kotlinxSerialization = "1.9.0"
+
+[libraries]
+androidx-navigation3-runtime = { module = "androidx.navigation3:navigation3-runtime", version.ref = "nav3" }
+androidx-navigation3-ui = { module = "androidx.navigation3:navigation3-ui", version.ref = "nav3" }
+androidx-lifecycle-viewmodel-navigation3 = { module = "androidx.lifecycle:lifecycle-viewmodel-navigation3", version.ref = "lifecycleNav3" }
+kotlinx-serialization-core = { module = "org.jetbrains.kotlinx:kotlinx-serialization-core", version.ref = "kotlinxSerialization" }
+
+[plugins]
+kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }</code></pre></div>
+
+<div class="codeblock"><div class="bar"><span>app/build.gradle.kts</span><button>Copier</button></div><pre><code class="lang-kt">plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.serialization)
+}
+
+android {
+    compileSdk = 36
+    defaultConfig { minSdk = 23 }
+}
+
+dependencies {
+    implementation(libs.androidx.navigation3.runtime)
+    implementation(libs.androidx.navigation3.ui)
+    implementation(libs.androidx.lifecycle.viewmodel.navigation3) // ViewModel par écran
+    implementation(libs.kotlinx.serialization.core)
+}</code></pre></div>
+
+<div class="callout warn"><strong>Versions</strong>Les numéros ci-dessus correspondent à la première version stable (1.0.0). Vérifiez la dernière version sur la page des notes de version AndroidX avant de démarrer.</div>
+</section>
+
+<!-- 4 -->
+<section id="premier">
+<h2><span class="num">4.</span>Premier écran : clés, pile et NavDisplay</h2>
+<ol class="steps">
+  <li><strong>Déclarer les clés</strong> : une classe ou un objet par destination, qui implémente <code>NavKey</code>.</li>
+  <li><strong>Créer la pile</strong> avec <code>rememberNavBackStack(...)</code> en lui donnant l'écran de départ.</li>
+  <li><strong>Afficher</strong> avec <code>NavDisplay</code>, en indiquant comment construire chaque écran.</li>
+</ol>
+
+<div class="codeblock"><div class="bar"><span>Routes.kt</span><button>Copier</button></div><pre><code class="lang-kt">import androidx.navigation3.runtime.NavKey
+import kotlinx.serialization.Serializable
+
+@Serializable
+data object Home : NavKey
+
+@Serializable
+data object Settings : NavKey</code></pre></div>
+
+<div class="codeblock"><div class="bar"><span>MainActivity.kt</span><button>Copier</button></div><pre><code class="lang-kt">class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContent {
+            MaterialTheme { App() }
+        }
+    }
+}
+
+@Composable
+fun App() {
+    // 1. La pile : survit aux rotations et à la mort du processus
+    val backStack = rememberNavBackStack(Home)
+
+    // 2. L'affichage
+    NavDisplay(
+        backStack = backStack,
+        onBack = { backStack.removeLastOrNull() },
+        entryProvider = entryProvider {
+            entry&lt;Home&gt; {
+                HomeScreen(onOpenSettings = { backStack.add(Settings) })
+            }
+            entry&lt;Settings&gt; {
+                SettingsScreen(onBack = { backStack.removeLastOrNull() })
+            }
+        }
+    )
+}
+
+@Composable
+fun HomeScreen(onOpenSettings: () -&gt; Unit) {
+    Column(
+        Modifier.fillMaxSize().padding(24.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text("Accueil", style = MaterialTheme.typography.headlineMedium)
+        Spacer(Modifier.height(16.dp))
+        Button(onClick = onOpenSettings) { Text("Ouvrir les paramètres") }
+    }
+}</code></pre></div>
+
+<figure>
+<svg viewBox="0 0 860 260" role="img" aria-label="Évolution de la pile lors d'un add puis d'un retour">
+  <defs><marker id="arr3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--muted)"/></marker></defs>
+  <g>
+    <rect x="40" y="20" width="130" height="210" rx="18" class="svg-phone"/>
+    <rect x="52" y="38" width="106" height="174" rx="8" class="svg-box"/>
+    <text x="105" y="110" text-anchor="middle" class="svg-text">Accueil</text>
+    <rect x="68" y="130" width="74" height="24" rx="12" class="svg-accent"/><text x="105" y="146" text-anchor="middle" class="svg-sub">Paramètres</text>
+    <text x="105" y="252" text-anchor="middle" class="svg-mono">[Home]</text>
+  </g>
+  <path d="M190 110 H330" class="svg-line" marker-end="url(#arr3)"/>
+  <text x="260" y="100" text-anchor="middle" class="svg-mono">backStack.add(Settings)</text>
+  <g>
+    <rect x="360" y="20" width="130" height="210" rx="18" class="svg-phone"/>
+    <rect x="372" y="38" width="106" height="174" rx="8" class="svg-accent"/>
+    <text x="425" y="118" text-anchor="middle" class="svg-text">Paramètres</text>
+    <text x="425" y="252" text-anchor="middle" class="svg-mono">[Home, Settings]</text>
+  </g>
+  <path d="M510 110 H650" class="svg-line" marker-end="url(#arr3)"/>
+  <text x="580" y="100" text-anchor="middle" class="svg-mono">removeLastOrNull()</text>
+  <text x="580" y="128" text-anchor="middle" class="svg-sub">(geste ou bouton retour)</text>
+  <g>
+    <rect x="680" y="20" width="130" height="210" rx="18" class="svg-phone"/>
+    <rect x="692" y="38" width="106" height="174" rx="8" class="svg-box"/>
+    <text x="745" y="110" text-anchor="middle" class="svg-text">Accueil</text>
+    <rect x="708" y="130" width="74" height="24" rx="12" class="svg-accent"/><text x="745" y="146" text-anchor="middle" class="svg-sub">Paramètres</text>
+    <text x="745" y="252" text-anchor="middle" class="svg-mono">[Home]</text>
+  </g>
+</svg>
+<figcaption>Naviguer, c'est modifier la liste. <code>NavDisplay</code> affiche toujours le dernier élément.</figcaption>
+</figure>
+
+<div class="callout"><strong>Et le bouton retour système ?</strong><code>NavDisplay</code> intercepte le retour (y compris le geste prédictif d'Android 14+) et appelle votre <code>onBack</code>. Quand il ne reste qu'une entrée, laissez l'activité se fermer normalement.</div>
+</section>
+
+<!-- 5 -->
+<section id="args">
+<h2><span class="num">5.</span>Passer des arguments</h2>
+<p>Les arguments sont simplement les propriétés de la clé. Fini les routes du type <code>"produit/{id}"</code> : le compilateur vérifie tout.</p>
+
+<div class="codeblock"><div class="bar"><span>Routes.kt</span><button>Copier</button></div><pre><code class="lang-kt">@Serializable
+data object ProductList : NavKey
+
+@Serializable
+data class ProductDetail(val productId: String, val fromPromo: Boolean = false) : NavKey</code></pre></div>
+
+<div class="codeblock"><div class="bar"><span>App.kt</span><button>Copier</button></div><pre><code class="lang-kt">NavDisplay(
+    backStack = backStack,
+    onBack = { backStack.removeLastOrNull() },
+    entryProvider = entryProvider {
+        entry&lt;ProductList&gt; {
+            ProductListScreen(
+                onProductClick = { id -&gt; backStack.add(ProductDetail(productId = id)) }
+            )
+        }
+        // La clé typée est reçue en paramètre de la lambda
+        entry&lt;ProductDetail&gt; { key -&gt;
+            ProductDetailScreen(
+                productId = key.productId,
+                showPromoBanner = key.fromPromo
+            )
+        }
+    }
+)</code></pre></div>
+
+<div class="callout tip"><strong>Bonne pratique</strong>Ne mettez dans la clé que des identifiants légers (un id, un filtre). Les objets lourds se chargent depuis un repository, dans le ViewModel de l'écran.</div>
+
+<h3>Sans DSL : un simple <code>when</code></h3>
+<p>Le DSL <code>entryProvider { }</code> est pratique, mais un <code>when</code> fait exactement la même chose :</p>
+<div class="codeblock"><div class="bar"><span>App.kt</span><button>Copier</button></div><pre><code class="lang-kt">entryProvider = { key -&gt;
+    when (key) {
+        is ProductList -&gt; NavEntry(key) { ProductListScreen(/* … */) }
+        is ProductDetail -&gt; NavEntry(key) { ProductDetailScreen(key.productId) }
+        else -&gt; error("Clé inconnue : $key")
+    }
+}</code></pre></div>
+</section>
+
+<!-- 6 -->
+<section id="naviguer">
+<h2><span class="num">6.</span>Opérations de navigation courantes</h2>
+<p>La pile étant une liste, toutes les opérations de Nav 2 deviennent des manipulations de liste. Regroupez-les dans une petite classe pour garder vos écrans propres.</p>
+
+<div class="table-wrap"><table>
+<tr><th>Besoin</th><th>Nav 2</th><th>Nav 3</th></tr>
+<tr><td>Ouvrir un écran</td><td><code>navigate("detail/7")</code></td><td><code>backStack.add(Detail("7"))</code></td></tr>
+<tr><td>Revenir en arrière</td><td><code>popBackStack()</code></td><td><code>backStack.removeLastOrNull()</code></td></tr>
+<tr><td>Remplacer l'écran courant</td><td><code>popUpTo(...) { inclusive = true }</code></td><td><code>backStack[backStack.lastIndex] = Login</code></td></tr>
+<tr><td>Revenir jusqu'à un écran</td><td><code>popBackStack("home", false)</code></td><td>Retirer les éléments après <code>Home</code></td></tr>
+<tr><td>Réinitialiser (après connexion)</td><td><code>popUpTo(0)</code></td><td><code>backStack.clear(); backStack.add(Home)</code></td></tr>
+<tr><td>Éviter les doublons</td><td><code>launchSingleTop = true</code></td><td><code>if (backStack.lastOrNull() != key) add(key)</code></td></tr>
+</table></div>
+
+<div class="codeblock"><div class="bar"><span>Navigator.kt</span><button>Copier</button></div><pre><code class="lang-kt">class Navigator(private val backStack: NavBackStack&lt;NavKey&gt;) {
+
+    fun goTo(key: NavKey) {
+        if (backStack.lastOrNull() != key) backStack.add(key) // « single top »
+    }
+
+    fun goBack(): Boolean = backStack.removeLastOrNull() != null
+
+    fun replace(key: NavKey) {
+        if (backStack.isEmpty()) backStack.add(key)
+        else backStack[backStack.lastIndex] = key
+    }
+
+    /** Revient jusqu'à [key] (inclusive = false conserve [key]). */
+    fun popUpTo(key: NavKey, inclusive: Boolean = false) {
+        val index = backStack.lastIndexOf(key)
+        if (index == -1) return
+        val keepUntil = if (inclusive) index else index + 1
+        while (backStack.size &gt; keepUntil) backStack.removeAt(backStack.lastIndex)
+    }
+
+    fun resetTo(key: NavKey) {
+        backStack.clear()
+        backStack.add(key)
+    }
+}
+
+@Composable
+fun rememberNavigator(backStack: NavBackStack&lt;NavKey&gt;) =
+    remember(backStack) { Navigator(backStack) }</code></pre></div>
+
+<figure>
+<svg viewBox="0 0 860 170" role="img" aria-label="popUpTo sur la pile">
+  <defs><marker id="arr4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--muted)"/></marker></defs>
+  <text x="20" y="30" class="svg-sub">Avant</text>
+  <rect x="20" y="40" width="90" height="36" rx="6" class="svg-green"/><text x="65" y="63" text-anchor="middle" class="svg-mono">Home</text>
+  <rect x="118" y="40" width="90" height="36" rx="6" class="svg-box"/><text x="163" y="63" text-anchor="middle" class="svg-mono">Panier</text>
+  <rect x="216" y="40" width="90" height="36" rx="6" class="svg-red"/><text x="261" y="63" text-anchor="middle" class="svg-mono">Adresse</text>
+  <rect x="314" y="40" width="90" height="36" rx="6" class="svg-red"/><text x="359" y="63" text-anchor="middle" class="svg-mono">Paiement</text>
+  <path d="M420 58 H500" class="svg-line" marker-end="url(#arr4)"/>
+  <text x="460" y="100" text-anchor="middle" class="svg-mono">popUpTo(Panier)</text>
+  <text x="520" y="30" class="svg-sub">Après</text>
+  <rect x="520" y="40" width="90" height="36" rx="6" class="svg-green"/><text x="565" y="63" text-anchor="middle" class="svg-mono">Home</text>
+  <rect x="618" y="40" width="90" height="36" rx="6" class="svg-accent"/><text x="663" y="63" text-anchor="middle" class="svg-mono">Panier</text>
+  <text x="430" y="150" text-anchor="middle" class="svg-sub">Les entrées en rouge sont retirées ; leur état et leur ViewModel sont nettoyés automatiquement.</text>
+</svg>
+<figcaption>Exemple : abandonner le tunnel de paiement pour revenir au panier.</figcaption>
+</figure>
+</section>
+
+<!-- 7 -->
+<section id="etat">
+<h2><span class="num">7.</span>État des écrans et ViewModel</h2>
+<p>Chaque <code>NavEntry</code> peut être « décorée » pour recevoir des services propres à l'entrée. On passe ces décorateurs via <code>entryDecorators</code> :</p>
+<ul>
+  <li><code>rememberSaveableStateHolderNavEntryDecorator()</code> : conserve l'état <code>rememberSaveable</code> de chaque écran (position de défilement, champs de saisie) même quand il n'est plus visible. Il est appliqué par défaut.</li>
+  <li><code>rememberViewModelStoreNavEntryDecorator()</code> : donne à chaque entrée son propre <code>ViewModelStore</code>. Le ViewModel est détruit quand l'entrée quitte la pile.</li>
+</ul>
+
+<div class="codeblock"><div class="bar"><span>App.kt</span><button>Copier</button></div><pre><code class="lang-kt">NavDisplay(
+    backStack = backStack,
+    onBack = { backStack.removeLastOrNull() },
+    entryDecorators = listOf(
+        rememberSaveableStateHolderNavEntryDecorator(),
+        rememberViewModelStoreNavEntryDecorator()
+    ),
+    entryProvider = entryProvider {
+        entry&lt;ProductDetail&gt; { key -&gt;
+            // ViewModel limité à CETTE entrée, initialisé avec la clé
+            val vm = viewModel { ProductDetailViewModel(key.productId) }
+            val state by vm.uiState.collectAsStateWithLifecycle()
+            ProductDetailScreen(state)
+        }
+    }
+)</code></pre></div>
+
+<div class="codeblock"><div class="bar"><span>ProductDetailViewModel.kt</span><button>Copier</button></div><pre><code class="lang-kt">class ProductDetailViewModel(
+    private val productId: String,
+    private val repository: ProductRepository = ProductRepository()
+) : ViewModel() {
+
+    val uiState: StateFlow&lt;ProductUiState&gt; =
+        repository.observeProduct(productId)
+            .map { ProductUiState.Success(it) }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ProductUiState.Loading)
+}</code></pre></div>
+
+<div class="callout tip"><strong>Avec Hilt</strong>Utilisez <code>hiltViewModel&lt;ProductDetailViewModel, ProductDetailViewModel.Factory&gt;(creationCallback = { it.create(key) })</code> avec <code>@AssistedInject</code> pour injecter la clé dans le ViewModel.</div>
+
+<figure>
+<svg viewBox="0 0 860 200" role="img" aria-label="Cycle de vie des ViewModel par entrée">
+  <rect x="20" y="30" width="250" height="140" rx="12" class="svg-box"/>
+  <text x="145" y="54" text-anchor="middle" class="svg-text">Pile</text>
+  <rect x="40" y="70" width="210" height="26" rx="6" class="svg-green"/><text x="145" y="88" text-anchor="middle" class="svg-mono">ProductList → ListVM</text>
+  <rect x="40" y="104" width="210" height="26" rx="6" class="svg-accent"/><text x="145" y="122" text-anchor="middle" class="svg-mono">ProductDetail("7") → DetailVM#7</text>
+  <rect x="40" y="138" width="210" height="26" rx="6" class="svg-accent"/><text x="145" y="156" text-anchor="middle" class="svg-mono">ProductDetail("9") → DetailVM#9</text>
+  <path d="M290 150 H380" class="svg-line" stroke-dasharray="5 4"/>
+  <text x="335" y="142" text-anchor="middle" class="svg-sub">retour</text>
+  <rect x="400" y="120" width="190" height="50" rx="10" class="svg-red"/>
+  <text x="495" y="142" text-anchor="middle" class="svg-text">DetailVM#9</text>
+  <text x="495" y="160" text-anchor="middle" class="svg-sub">onCleared() appelé</text>
+  <text x="620" y="80" class="svg-sub">Deux entrées de même type =</text>
+  <text x="620" y="98" class="svg-sub">deux ViewModel distincts.</text>
+</svg>
+<figcaption>Chaque entrée a son propre <code>ViewModelStore</code>, nettoyé au moment où elle quitte la pile.</figcaption>
+</figure>
+
+<h3>Survivre à la mort du processus</h3>
+<p><code>rememberNavBackStack</code> sérialise la pile grâce à <code>@Serializable</code>. Si vous préférez garder la pile dans un ViewModel global (par exemple pour la piloter depuis la logique métier), utilisez une <code>mutableStateListOf&lt;NavKey&gt;()</code> et sauvegardez-la vous-même via <code>SavedStateHandle</code>.</p>
+</section>
+
+<!-- 8 -->
+<section id="anim">
+<h2><span class="num">8.</span>Animations de transition</h2>
+<p><code>NavDisplay</code> propose trois spécifications : l'avancée (<code>transitionSpec</code>), le retour (<code>popTransitionSpec</code>) et le retour prédictif (<code>predictivePopTransitionSpec</code>), qui suit le doigt de l'utilisateur.</p>
+
+<div class="codeblock"><div class="bar"><span>App.kt</span><button>Copier</button></div><pre><code class="lang-kt">NavDisplay(
+    backStack = backStack,
+    onBack = { backStack.removeLastOrNull() },
+    transitionSpec = {
+        // Le nouvel écran arrive par la droite
+        slideInHorizontally(initialOffsetX = { it }) togetherWith
+            slideOutHorizontally(targetOffsetX = { -it / 3 })
+    },
+    popTransitionSpec = {
+        // Au retour, l'écran courant repart vers la droite
+        slideInHorizontally(initialOffsetX = { -it / 3 }) togetherWith
+            slideOutHorizontally(targetOffsetX = { it })
+    },
+    entryProvider = entryProvider { /* … */ }
+)</code></pre></div>
+
+<p>Une transition peut aussi être définie <strong>pour un écran précis</strong> grâce aux métadonnées de l'entrée — elle a priorité sur la transition globale :</p>
+
+<div class="codeblock"><div class="bar"><span>App.kt</span><button>Copier</button></div><pre><code class="lang-kt">entry&lt;ImageViewer&gt;(
+    metadata = NavDisplay.transitionSpec {
+        fadeIn(tween(300)) togetherWith fadeOut(tween(300))
+    } + NavDisplay.popTransitionSpec {
+        fadeIn(tween(300)) togetherWith fadeOut(tween(300))
+    }
+) { key -&gt;
+    ImageViewerScreen(key.url)
+}</code></pre></div>
+
+<figure>
+<svg viewBox="0 0 860 190" role="img" aria-label="Animation de glissement">
+  <defs><marker id="arr5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--muted)"/></marker></defs>
+  <rect x="300" y="20" width="260" height="150" rx="18" class="svg-phone"/>
+  <rect x="312" y="34" width="236" height="122" rx="8" class="svg-box"/>
+  <rect x="312" y="34" width="70" height="122" rx="8" class="svg-box" opacity=".55"/>
+  <text x="347" y="100" text-anchor="middle" class="svg-sub">A</text>
+  <rect x="400" y="34" width="148" height="122" rx="8" class="svg-accent"/>
+  <text x="474" y="100" text-anchor="middle" class="svg-text">B</text>
+  <path d="M640 95 H570" class="svg-line" marker-end="url(#arr5)"/>
+  <text x="680" y="90" class="svg-sub">B : slideIn</text>
+  <text x="680" y="106" class="svg-sub">depuis la droite</text>
+  <path d="M330 175 H260" class="svg-line" marker-end="url(#arr5)"/>
+  <text x="140" y="170" class="svg-sub">A : glisse d'un tiers</text>
+</svg>
+<figcaption>Effet « parallaxe » classique : l'écran sortant ne parcourt qu'un tiers de la largeur.</figcaption>
+</figure>
+
+<div class="callout"><strong>Retour prédictif</strong>Activez <code>android:enableOnBackInvokedCallback="true"</code> dans le manifeste. <code>NavDisplay</code> affiche alors un aperçu de l'écran précédent pendant le geste.</div>
+</section>
+
+<!-- 9 -->
+<section id="scenes">
+<h2><span class="num">9.</span>Scènes : mises en page adaptatives</h2>
+<p>C'est la grande nouveauté de Nav 3. Une <code>SceneStrategy</code> examine les dernières entrées de la pile et décide d'en afficher <strong>plusieurs à la fois</strong>. Sur téléphone on voit un seul écran ; sur tablette, la liste et le détail côte à côte — avec la même pile.</p>
+
+<figure>
+<svg viewBox="0 0 860 260" role="img" aria-label="Une même pile affichée sur téléphone et tablette">
+  <text x="430" y="22" text-anchor="middle" class="svg-mono">backStack = [Inbox, Mail("42")]</text>
+  <!-- phone -->
+  <rect x="80" y="40" width="130" height="200" rx="18" class="svg-phone"/>
+  <rect x="92" y="58" width="106" height="164" rx="8" class="svg-accent"/>
+  <text x="145" y="130" text-anchor="middle" class="svg-text">Mail 42</text>
+  <text x="145" y="150" text-anchor="middle" class="svg-sub">(détail seul)</text>
+  <text x="145" y="256" text-anchor="middle" class="svg-sub">Téléphone : 1 volet</text>
+  <!-- tablet -->
+  <rect x="330" y="40" width="460" height="200" rx="18" class="svg-phone"/>
+  <rect x="344" y="56" width="150" height="168" rx="8" class="svg-green"/>
+  <text x="419" y="78" text-anchor="middle" class="svg-text">Boîte de réception</text>
+  <rect x="356" y="92" width="126" height="22" rx="4" class="svg-box"/><text x="364" y="107" class="svg-sub">Mail 41</text>
+  <rect x="356" y="120" width="126" height="22" rx="4" class="svg-accent"/><text x="364" y="135" class="svg-sub">Mail 42 ●</text>
+  <rect x="356" y="148" width="126" height="22" rx="4" class="svg-box"/><text x="364" y="163" class="svg-sub">Mail 43</text>
+  <rect x="504" y="56" width="272" height="168" rx="8" class="svg-accent"/>
+  <text x="640" y="130" text-anchor="middle" class="svg-text">Mail 42</text>
+  <text x="640" y="150" text-anchor="middle" class="svg-sub">listPane()  +  detailPane()</text>
+  <text x="560" y="256" text-anchor="middle" class="svg-sub">Tablette / pliable : 2 volets</text>
+</svg>
+<figcaption>La <code>ListDetailSceneStrategy</code> réunit dans une seule scène les entrées marquées « liste » et « détail ».</figcaption>
+</figure>
+
+<h3>Avec la stratégie Material 3 prête à l'emploi</h3>
+<p>Ajoutez <code>androidx.compose.material3.adaptive:adaptive-navigation3</code>, puis marquez vos entrées avec des métadonnées :</p>
+
+<div class="codeblock"><div class="bar"><span>MailApp.kt</span><button>Copier</button></div><pre><code class="lang-kt">@Serializable data object Inbox : NavKey
+@Serializable data class Mail(val id: String) : NavKey
+
+@OptIn(ExperimentalMaterial3AdaptiveApi::class)
+@Composable
+fun MailApp() {
+    val backStack = rememberNavBackStack(Inbox)
+    val listDetailStrategy = rememberListDetailSceneStrategy&lt;NavKey&gt;()
+
+    NavDisplay(
+        backStack = backStack,
+        onBack = { backStack.removeLastOrNull() },
+        sceneStrategy = listDetailStrategy,
+        entryProvider = entryProvider {
+            entry&lt;Inbox&gt;(
+                metadata = ListDetailSceneStrategy.listPane(
+                    detailPlaceholder = { Text("Sélectionnez un message") }
+                )
+            ) {
+                InboxScreen(onMailClick = { id -&gt;
+                    // Remplace le détail courant au lieu d'empiler
+                    backStack.removeAll { it is Mail }
+                    backStack.add(Mail(id))
+                })
+            }
+            entry&lt;Mail&gt;(metadata = ListDetailSceneStrategy.detailPane()) { key -&gt;
+                MailScreen(key.id)
+            }
+        }
+    )
+}</code></pre></div>
+
+<h3>Écrire sa propre stratégie : une boîte de dialogue</h3>
+<p>Nav 3 fournit déjà <code>DialogSceneStrategy</code> : une entrée marquée avec <code>DialogSceneStrategy.dialog()</code> s'affiche dans une <code>Dialog</code> au-dessus de l'écran précédent. Les stratégies se combinent avec <code>then</code>.</p>
+
+<div class="codeblock"><div class="bar"><span>App.kt</span><button>Copier</button></div><pre><code class="lang-kt">@Serializable data object ConfirmDelete : NavKey
+
+NavDisplay(
+    backStack = backStack,
+    onBack = { backStack.removeLastOrNull() },
+    sceneStrategy = remember { DialogSceneStrategy&lt;NavKey&gt;() } then listDetailStrategy,
+    entryProvider = entryProvider {
+        entry&lt;ConfirmDelete&gt;(metadata = DialogSceneStrategy.dialog()) {
+            ConfirmDeleteDialog(
+                onConfirm = { /* supprimer */ backStack.removeLastOrNull() },
+                onDismiss = { backStack.removeLastOrNull() }
+            )
+        }
+        // … autres entrées
+    }
+)</code></pre></div>
+
+<div class="callout"><strong>Comment ça marche ?</strong>Une <code>SceneStrategy</code> reçoit la liste des entrées et renvoie soit une <code>Scene</code> (avec son contenu et les entrées qu'elle consomme), soit <code>null</code> pour passer la main à la stratégie suivante. La dernière stratégie par défaut, <code>SinglePaneSceneStrategy</code>, affiche simplement la dernière entrée.</div>
+</section>
+
+<!-- 10 -->
+<section id="onglets">
+<h2><span class="num">10.</span>Barre d'onglets avec plusieurs piles</h2>
+<p>Pour une barre de navigation inférieure, chaque onglet garde généralement son propre historique. Avec Nav 3, il suffit de garder <strong>une pile par onglet</strong> et d'afficher la concaténation pertinente.</p>
+
+<figure>
+<svg viewBox="0 0 860 230" role="img" aria-label="Plusieurs piles pour les onglets">
+  <rect x="30" y="20" width="200" height="160" rx="12" class="svg-accent"/>
+  <text x="130" y="44" text-anchor="middle" class="svg-text">Onglet Accueil ★</text>
+  <rect x="50" y="58" width="160" height="26" rx="6" class="svg-box"/><text x="130" y="76" text-anchor="middle" class="svg-mono">HomeTab</text>
+  <rect x="50" y="90" width="160" height="26" rx="6" class="svg-box"/><text x="130" y="108" text-anchor="middle" class="svg-mono">Article("a1")</text>
+  <rect x="260" y="20" width="200" height="160" rx="12" class="svg-box"/>
+  <text x="360" y="44" text-anchor="middle" class="svg-text">Onglet Recherche</text>
+  <rect x="280" y="58" width="160" height="26" rx="6" class="svg-box"/><text x="360" y="76" text-anchor="middle" class="svg-mono">SearchTab</text>
+  <rect x="280" y="90" width="160" height="26" rx="6" class="svg-box"/><text x="360" y="108" text-anchor="middle" class="svg-mono">Results("kotlin")</text>
+  <rect x="280" y="122" width="160" height="26" rx="6" class="svg-box"/><text x="360" y="140" text-anchor="middle" class="svg-mono">Article("k9")</text>
+  <rect x="490" y="20" width="200" height="160" rx="12" class="svg-box"/>
+  <text x="590" y="44" text-anchor="middle" class="svg-text">Onglet Profil</text>
+  <rect x="510" y="58" width="160" height="26" rx="6" class="svg-box"/><text x="590" y="76" text-anchor="middle" class="svg-mono">ProfileTab</text>
+  <rect x="720" y="60" width="120" height="80" rx="10" class="svg-green"/>
+  <text x="780" y="94" text-anchor="middle" class="svg-text">NavDisplay</text>
+  <text x="780" y="112" text-anchor="middle" class="svg-sub">pile de l'onglet ★</text>
+  <text x="430" y="212" text-anchor="middle" class="svg-sub">Changer d'onglet = changer la pile affichée ; l'historique des autres onglets est conservé.</text>
+</svg>
+<figcaption>Une pile par onglet : l'historique de « Recherche » est intact quand on y revient.</figcaption>
+</figure>
+
+<div class="codeblock"><div class="bar"><span>TopLevelNavigation.kt</span><button>Copier</button></div><pre><code class="lang-kt">@Serializable data object HomeTab : NavKey
+@Serializable data object SearchTab : NavKey
+@Serializable data object ProfileTab : NavKey
+
+enum class Tab(val root: NavKey, val label: String, val icon: ImageVector) {
+    HOME(HomeTab, "Accueil", Icons.Default.Home),
+    SEARCH(SearchTab, "Recherche", Icons.Default.Search),
+    PROFILE(ProfileTab, "Profil", Icons.Default.Person)
+}
+
+@Composable
+fun MainScaffold() {
+    // Une pile sauvegardée par onglet
+    val stacks = Tab.entries.associateWith { rememberNavBackStack(it.root) }
+    var current by rememberSaveable { mutableStateOf(Tab.HOME) }
+    val backStack = stacks.getValue(current)
+
+    Scaffold(
+        bottomBar = {
+            NavigationBar {
+                Tab.entries.forEach { tab -&gt;
+                    NavigationBarItem(
+                        selected = tab == current,
+                        onClick = {
+                            if (tab == current) {
+                                // Re-cliquer sur l'onglet : revenir à sa racine
+                                stacks.getValue(tab).let { s -&gt; while (s.size &gt; 1) s.removeAt(s.lastIndex) }
+                            } else current = tab
+                        },
+                        icon = { Icon(tab.icon, contentDescription = null) },
+                        label = { Text(tab.label) }
+                    )
+                }
+            }
+        }
+    ) { padding -&gt;
+        NavDisplay(
+            backStack = backStack,
+            modifier = Modifier.padding(padding),
+            onBack = {
+                when {
+                    backStack.size &gt; 1 -&gt; backStack.removeLastOrNull()
+                    current != Tab.HOME -&gt; current = Tab.HOME // retour vers l'onglet principal
+                }
+            },
+            entryDecorators = listOf(
+                rememberSaveableStateHolderNavEntryDecorator(),
+                rememberViewModelStoreNavEntryDecorator()
+            ),
+            entryProvider = appEntryProvider(onNavigate = { backStack.add(it) })
+        )
+    }
+}
+
+fun appEntryProvider(onNavigate: (NavKey) -&gt; Unit) = entryProvider&lt;NavKey&gt; {
+    entry&lt;HomeTab&gt; { HomeScreen(onArticle = { onNavigate(Article(it)) }) }
+    entry&lt;SearchTab&gt; { SearchScreen(onSearch = { onNavigate(Results(it)) }) }
+    entry&lt;Results&gt; { key -&gt; ResultsScreen(key.query, onArticle = { onNavigate(Article(it)) }) }
+    entry&lt;Article&gt; { key -&gt; ArticleScreen(key.id) }
+    entry&lt;ProfileTab&gt; { ProfileScreen() }
+}</code></pre></div>
+
+<div class="callout warn"><strong>Attention</strong>Si vous changez la pile passée à <code>NavDisplay</code>, les décorateurs ne connaissent que les entrées de la pile <em>affichée</em>. Pour conserver l'état des écrans des onglets masqués, l'exemple officiel « multiple back stacks » du dépôt <code>nav3-recipes</code> concatène les piles dans une liste unique — c'est l'approche recommandée pour une application en production.</div>
+</section>
+
+<!-- 11 -->
+<section id="tests">
+<h2><span class="num">11.</span>Tester la navigation</h2>
+<p>Comme la pile est une liste, la logique de navigation se teste <strong>sans émulateur</strong>.</p>
+
+<div class="codeblock"><div class="bar"><span>NavigatorTest.kt</span><button>Copier</button></div><pre><code class="lang-kt">class NavigatorTest {
+
+    @Test
+    fun popUpTo_retire_les_ecrans_du_tunnel() {
+        val backStack = NavBackStack&lt;NavKey&gt;(Home, Cart, Address, Payment)
+        val navigator = Navigator(backStack)
+
+        navigator.popUpTo(Cart)
+
+        assertEquals(listOf(Home, Cart), backStack.toList())
+    }
+
+    @Test
+    fun goTo_n_empile_pas_deux_fois_le_meme_ecran() {
+        val backStack = NavBackStack&lt;NavKey&gt;(Home)
+        Navigator(backStack).apply { goTo(Settings); goTo(Settings) }
+
+        assertEquals(2, backStack.size)
+    }
+}</code></pre></div>
+
+<div class="codeblock"><div class="bar"><span>AppUiTest.kt (androidTest)</span><button>Copier</button></div><pre><code class="lang-kt">class AppUiTest {
+    @get:Rule val compose = createComposeRule()
+
+    @Test
+    fun ouvrir_puis_fermer_les_parametres() {
+        compose.setContent { App() }
+
+        compose.onNodeWithText("Ouvrir les paramètres").performClick()
+        compose.onNodeWithText("Paramètres").assertIsDisplayed()
+
+        Espresso.pressBack()
+        compose.onNodeWithText("Accueil").assertIsDisplayed()
+    }
+}</code></pre></div>
+</section>
+
+<!-- 12 -->
+<section id="migration">
+<h2><span class="num">12.</span>Migrer depuis Navigation Compose (Nav 2)</h2>
+<div class="table-wrap"><table>
+<tr><th>Navigation 2</th><th>Navigation 3</th></tr>
+<tr><td><code>NavHost(navController, startDestination)</code></td><td><code>NavDisplay(backStack, onBack, entryProvider)</code></td></tr>
+<tr><td><code>rememberNavController()</code></td><td><code>rememberNavBackStack(StartKey)</code></td></tr>
+<tr><td><code>composable&lt;Route&gt; { }</code></td><td><code>entry&lt;Key&gt; { key -&gt; }</code></td></tr>
+<tr><td><code>backStackEntry.toRoute&lt;Route&gt;()</code></td><td>La clé est directement passée à la lambda</td></tr>
+<tr><td><code>navigation&lt;Graph&gt;(…)</code> (graphes imbriqués)</td><td>Pas de graphe : regroupez vos <code>entry</code> dans des fonctions d'extension de <code>EntryProviderScope</code></td></tr>
+<tr><td><code>dialog&lt;Route&gt; { }</code></td><td><code>DialogSceneStrategy.dialog()</code> en métadonnée</td></tr>
+<tr><td>ViewModel lié au <code>NavBackStackEntry</code></td><td><code>rememberViewModelStoreNavEntryDecorator()</code></td></tr>
+<tr><td>Deep links via <code>navDeepLink { }</code></td><td>Analysez l'<code>Intent</code> vous-même et construisez la pile correspondante</td></tr>
+</table></div>
+
+<h3>Organiser par fonctionnalité</h3>
+<p>Remplacez les graphes imbriqués par des extensions, une par module de fonctionnalité :</p>
+<div class="codeblock"><div class="bar"><span>feature/catalog/CatalogNavigation.kt</span><button>Copier</button></div><pre><code class="lang-kt">fun EntryProviderScope&lt;NavKey&gt;.catalogEntries(navigator: Navigator) {
+    entry&lt;ProductList&gt; {
+        ProductListScreen(onProductClick = { navigator.goTo(ProductDetail(it)) })
+    }
+    entry&lt;ProductDetail&gt; { key -&gt; ProductDetailScreen(key.productId) }
+}
+
+// Dans l'app
+entryProvider = entryProvider {
+    catalogEntries(navigator)
+    cartEntries(navigator)
+    profileEntries(navigator)
+}</code></pre></div>
+
+<h3>Deep link simple</h3>
+<div class="codeblock"><div class="bar"><span>DeepLinks.kt</span><button>Copier</button></div><pre><code class="lang-kt">fun backStackFromIntent(intent: Intent?): List&lt;NavKey&gt; {
+    val uri = intent?.data ?: return listOf(Home)
+    // https://exemple.com/produit/42
+    return when (uri.pathSegments.firstOrNull()) {
+        "produit" -&gt; listOf(Home, ProductList, ProductDetail(uri.lastPathSegment!!))
+        else -&gt; listOf(Home)
+    }
+}
+
+// Dans App()
+val initial = remember { backStackFromIntent(activity.intent) }
+val backStack = rememberNavBackStack(*initial.toTypedArray())</code></pre></div>
+</section>
+
+<!-- 13 -->
+<section id="recap">
+<h2><span class="num">13.</span>Récapitulatif & bonnes pratiques</h2>
+<div class="grid">
+  <div class="card"><h4>✅ Clés <code>@Serializable</code></h4><p>Indispensable pour <code>rememberNavBackStack</code> et la restauration après la mort du processus.</p></div>
+  <div class="card"><h4>✅ Arguments légers</h4><p>Des identifiants dans la clé, les données dans le ViewModel.</p></div>
+  <div class="card"><h4>✅ Écrans sans pile</h4><p>Les écrans reçoivent des lambdas (<code>onProductClick</code>), jamais la pile elle-même : plus simple à prévisualiser et à tester.</p></div>
+  <div class="card"><h4>✅ Un <code>Navigator</code></h4><p>Centralisez les opérations (popUpTo, resetTo…) dans une classe testable.</p></div>
+  <div class="card"><h4>✅ Décorateur ViewModel</h4><p>Pensez à <code>rememberViewModelStoreNavEntryDecorator()</code> dès qu'un écran a un ViewModel.</p></div>
+  <div class="card"><h4>✅ Scènes</h4><p>Utilisez la stratégie liste-détail pour les tablettes et pliables sans dupliquer la logique.</p></div>
+</div>
+
+<div class="callout tip"><strong>Pour aller plus loin</strong>Le dépôt GitHub <code>android/nav3-recipes</code> regroupe des exemples officiels : authentification conditionnelle, résultats renvoyés entre écrans, piles multiples, bottom sheets, intégration Hilt et Koin, modularisation.</div>
+
+<footer>Tutoriel rédigé pour Navigation 3 (<code>androidx.navigation3</code> 1.0). Les API pouvant évoluer, consultez la documentation officielle Android Developers pour les signatures exactes.</footer>
+</section>
+</main>
+</div>
+
+<script>
+// Thème
+(function(){
+  const root=document.documentElement, btn=document.getElementById('themeToggle');
+  let saved=null; try{saved=localStorage.getItem('nav3-theme')}catch(e){}
+  if(saved) root.setAttribute('data-theme',saved);
+  btn.addEventListener('click',()=>{
+    const cur=root.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+    const next=cur==='dark'?'light':'dark';
+    root.setAttribute('data-theme',next);
+    try{localStorage.setItem('nav3-theme',next)}catch(e){}
+  });
+})();
+
+// Coloration syntaxique minimale (Kotlin / TOML)
+(function(){
+  const KW=new Set('package import class object interface data enum sealed fun val var if else when while for return is in as by private public internal override suspend true false null this super remember try catch throw annotation companion open abstract inner it'.split(' '));
+  const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const re=/(\/\/[^\n]*|\/\*[\s\S]*?\*\/|#[^\n]*)|("(?:\\.|[^"\\])*")|(@[A-Za-z_][\w:]*)|(\b\d[\d_]*(?:\.\d+)?\b)|(\b[A-Za-z_]\w*\b)(\s*(?=[({]))?/g;
+  document.querySelectorAll('pre code').forEach(el=>{
+    const src=el.textContent, toml=el.classList.contains('lang-toml');
+    let out='',last=0,m;
+    re.lastIndex=0;
+    while((m=re.exec(src))){
+      out+=esc(src.slice(last,m.index)); last=re.lastIndex;
+      const [all,com,str,ann,num,id,call]=m;
+      if(com){ if(com[0]==='#'&&!toml){out+=esc(com);} else out+='<span class="c">'+esc(com)+'</span>'; }
+      else if(str) out+='<span class="s">'+esc(str)+'</span>';
+      else if(ann) out+='<span class="a">'+esc(ann)+'</span>';
+      else if(num) out+='<span class="n">'+esc(num)+'</span>';
+      else if(id){
+        if(!toml&&KW.has(id)) out+='<span class="k">'+id+'</span>';
+        else if(/^[A-Z]/.test(id)) out+='<span class="t">'+id+'</span>';
+        else if(call!==undefined&&!toml) out+='<span class="f">'+id+'</span>';
+        else out+=id;
+        if(call) out+=call;
+      }
+    }
+    out+=esc(src.slice(last));
+    el.innerHTML=out;
+  });
+  // Boutons Copier
+  document.querySelectorAll('.codeblock button').forEach(b=>{
+    b.addEventListener('click',async()=>{
+      const t=b.closest('.codeblock').querySelector('code').textContent;
+      try{await navigator.clipboard.writeText(t); b.textContent='Copié ✓';}catch(e){b.textContent='Échec';}
+      setTimeout(()=>b.textContent='Copier',1500);
+    });
+  });
+})();
+
+// Sommaire actif
+(function(){
+  const links=[...document.querySelectorAll('nav.toc a')];
+  const obs=new IntersectionObserver(es=>{
+    es.forEach(e=>{ if(e.isIntersecting){ links.forEach(l=>l.classList.toggle('active',l.getAttribute('href')==='#'+e.target.id)); } });
+  },{rootMargin:'-20% 0px -70% 0px'});
+  document.querySelectorAll('main section').forEach(s=>obs.observe(s));
+})();
+</script>
+</body>
+</html>
