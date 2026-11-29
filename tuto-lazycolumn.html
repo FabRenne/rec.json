@@ -1,0 +1,1234 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tuto LazyColumn Compose</title>
+<meta name="description" content="Tutoriel complet sur LazyColumn (Jetpack Compose) : bases, DSL, état, pagination, interactions, animations, astuces et pièges.">
+<style>
+:root{
+  --bg:#f7f6f2; --surface:#ffffff; --surface-2:#f0eee8; --text:#1d1c1a; --muted:#5f5c55;
+  --border:#dedad0; --accent:#3b6fd8; --accent-soft:#e3ebfb; --green:#2f8a57; --green-soft:#e1f2e8;
+  --amber:#a86a00; --amber-soft:#fbf0d9; --red:#c0392b; --red-soft:#fbe4e1;
+  --code-bg:#1f2330; --code-text:#e6e8ef; --k:#c792ea; --s:#c3e88d; --c:#7f8aa3; --n:#f78c6c; --a:#ffcb6b; --t:#82aaff;
+  --shadow:0 1px 2px rgba(0,0,0,.06),0 4px 16px rgba(0,0,0,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15161a; --surface:#1d1f25; --surface-2:#262931; --text:#ebe9e4; --muted:#a6a39b;
+    --border:#33363f; --accent:#7ea4f2; --accent-soft:#1f2a44; --green:#6cc795; --green-soft:#1a3125;
+    --amber:#e8b04a; --amber-soft:#3a2d12; --red:#ef7b6e; --red-soft:#3d1d1a;
+    --code-bg:#101218; --shadow:0 1px 2px rgba(0,0,0,.3);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15161a; --surface:#1d1f25; --surface-2:#262931; --text:#ebe9e4; --muted:#a6a39b;
+  --border:#33363f; --accent:#7ea4f2; --accent-soft:#1f2a44; --green:#6cc795; --green-soft:#1a3125;
+  --amber:#e8b04a; --amber-soft:#3a2d12; --red:#ef7b6e; --red-soft:#3d1d1a;
+  --code-bg:#101218; --shadow:0 1px 2px rgba(0,0,0,.3);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1200px;margin:0 auto;gap:40px;padding:0 24px}
+nav.toc{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:32px 0;font-size:14px}
+nav.toc .brand{font-weight:700;font-size:15px;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+nav.toc ol{list-style:none;margin:0;padding:0;counter-reset:s}
+nav.toc li{margin:2px 0}
+nav.toc a{color:var(--muted);text-decoration:none;display:block;padding:4px 10px;border-radius:6px;border-left:2px solid transparent}
+nav.toc a:hover{color:var(--text);background:var(--surface-2)}
+nav.toc a.active{color:var(--accent);border-left-color:var(--accent);background:var(--accent-soft)}
+nav.toc .sub a{padding-left:24px;font-size:13px}
+.tools{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer}
+.btn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:8px;padding:6px 12px;font-size:13px}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{opacity:.9;color:#fff}
+main{padding:40px 0 80px;min-width:0}
+header.hero{padding:8px 0 24px;border-bottom:1px solid var(--border);margin-bottom:32px}
+header.hero .eyebrow{color:var(--accent);font-weight:600;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+h1{font-size:40px;line-height:1.15;margin:8px 0 12px;letter-spacing:-.02em}
+h2{font-size:28px;margin:56px 0 12px;letter-spacing:-.01em;scroll-margin-top:20px;padding-top:8px}
+h2 .num{color:var(--accent);font-variant-numeric:tabular-nums;margin-right:10px}
+h3{font-size:20px;margin:32px 0 8px;scroll-margin-top:20px}
+p{margin:10px 0}
+.lead{font-size:18px;color:var(--muted);max-width:70ch}
+a{color:var(--accent)}
+code{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em}
+:not(pre)>code{background:var(--surface-2);border:1px solid var(--border);padding:1px 5px;border-radius:5px}
+.codeblock{position:relative;margin:16px 0;border-radius:10px;overflow:hidden;background:var(--code-bg);box-shadow:var(--shadow)}
+.codeblock .bar{display:flex;justify-content:space-between;align-items:center;padding:6px 12px;background:rgba(255,255,255,.04);color:#9aa3b8;font-size:12px;border-bottom:1px solid rgba(255,255,255,.06)}
+.codeblock .copy{background:transparent;border:1px solid rgba(255,255,255,.15);color:#c9cfdd;border-radius:6px;padding:2px 10px;font-size:12px}
+.codeblock .copy:hover{border-color:#82aaff;color:#fff}
+pre{margin:0;padding:14px 16px;overflow-x:auto;color:var(--code-text);font-size:13.5px;line-height:1.6}
+.tk-k{color:var(--k)}.tk-s{color:var(--s)}.tk-c{color:var(--c);font-style:italic}.tk-n{color:var(--n)}.tk-a{color:var(--a)}.tk-t{color:var(--t)}
+.callout{border:1px solid var(--border);border-left-width:4px;border-radius:8px;padding:12px 16px;margin:18px 0;background:var(--surface)}
+.callout .title{font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.callout.tip{border-left-color:var(--green);background:var(--green-soft)}
+.callout.tip .title{color:var(--green)}
+.callout.warn{border-left-color:var(--amber);background:var(--amber-soft)}
+.callout.warn .title{color:var(--amber)}
+.callout.bad{border-left-color:var(--red);background:var(--red-soft)}
+.callout.bad .title{color:var(--red)}
+.callout.info{border-left-color:var(--accent);background:var(--accent-soft)}
+.callout.info .title{color:var(--accent)}
+.callout p:last-child{margin-bottom:0}
+figure{margin:24px 0;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;box-shadow:var(--shadow)}
+figure svg{display:block;width:100%;height:auto;max-height:420px}
+figcaption{font-size:14px;color:var(--muted);margin-top:12px;text-align:center}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14.5px;background:var(--surface);border-radius:10px;overflow:hidden;border:1px solid var(--border)}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+th{background:var(--surface-2);font-weight:600}
+tr:last-child td{border-bottom:none}
+.table-wrap{overflow-x:auto}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px}
+.card h4{margin:0 0 6px;font-size:15px}
+.pill{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent);font-weight:600}
+ul.check{list-style:none;padding:0}
+ul.check li{padding:6px 0 6px 28px;position:relative;border-bottom:1px dashed var(--border)}
+ul.check li::before{content:"✓";position:absolute;left:4px;color:var(--green);font-weight:700}
+/* SVG tokens */
+.s-surface{fill:var(--surface)} .s-surface2{fill:var(--surface-2)} .s-border{stroke:var(--border)}
+.s-text{fill:var(--text)} .s-muted{fill:var(--muted)} .s-accent{fill:var(--accent)} .s-accent-soft{fill:var(--accent-soft)}
+.s-green{fill:var(--green)} .s-green-soft{fill:var(--green-soft)} .s-amber-soft{fill:var(--amber-soft)} .s-red{fill:var(--red)} .s-red-soft{fill:var(--red-soft)}
+.st-accent{stroke:var(--accent)} .st-muted{stroke:var(--muted)} .st-green{stroke:var(--green)} .st-red{stroke:var(--red)}
+svg text{font-family:system-ui,sans-serif}
+/* Démo interactive */
+.demo{display:grid;grid-template-columns:300px 1fr;gap:24px;align-items:start}
+.phone{width:280px;height:460px;border:10px solid #2a2c33;border-radius:32px;background:var(--bg);overflow:hidden;position:relative;margin:0 auto;box-shadow:var(--shadow)}
+.phone .appbar{height:44px;background:var(--accent);color:#fff;display:flex;align-items:center;padding:0 14px;font-weight:600;font-size:14px}
+.phone .list{position:absolute;top:44px;bottom:0;left:0;right:0;overflow-y:auto;padding:10px}
+.demo-item{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:8px;font-size:14px;will-change:transform,opacity}
+.demo-item .av{width:30px;height:30px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px}
+.demo-item .x{margin-left:auto;border:none;background:transparent;color:var(--muted);font-size:16px;padding:2px 6px;border-radius:6px}
+.demo-item .x:hover{background:var(--red-soft);color:var(--red)}
+.demo-controls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.demo-controls label{font-size:14px;display:flex;align-items:center;gap:6px}
+.demo-controls select{font:inherit;font-size:13px;padding:4px 8px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text)}
+.speed-demo{display:flex;gap:16px;flex-wrap:wrap}
+.track{flex:1;min-width:200px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+.track .lbl{font-size:13px;font-weight:600;margin-bottom:6px}
+.track .lane{height:28px;position:relative;background:var(--surface-2);border-radius:6px}
+.track .dot{position:absolute;top:4px;left:4px;width:20px;height:20px;border-radius:50%;background:var(--accent)}
+footer{margin-top:64px;padding-top:24px;border-top:1px solid var(--border);color:var(--muted);font-size:14px}
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr;padding:0 16px;gap:0}
+  nav.toc{position:static;max-height:none;padding:20px 0 0;border-bottom:1px solid var(--border)}
+  nav.toc ol{display:none} nav.toc.open ol{display:block}
+  .toc-toggle{display:inline-block!important}
+  h1{font-size:30px} h2{font-size:23px}
+  .grid2,.demo{grid-template-columns:1fr}
+}
+.toc-toggle{display:none}
+@media print{
+  nav.toc,.tools,.copy,.demo-controls{display:none!important}
+  .layout{display:block} body{background:#fff}
+  .codeblock{break-inside:avoid} figure{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="toc" id="toc">
+  <div class="brand">
+    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="4" rx="1.5" class="s-accent"/><rect x="3" y="10" width="18" height="4" rx="1.5" class="s-accent" opacity=".6"/><rect x="3" y="17" width="18" height="4" rx="1.5" class="s-accent" opacity=".3"/></svg>
+    LazyColumn — le guide
+  </div>
+  <button class="btn toc-toggle" onclick="document.getElementById('toc').classList.toggle('open')">☰ Sommaire</button>
+  <ol>
+    <li><a href="#intro">1. Pourquoi LazyColumn ?</a></li>
+    <li><a href="#premier">2. Premier exemple</a></li>
+    <li><a href="#dsl">3. Le DSL LazyListScope</a></li>
+    <li><a href="#params">4. Paramètres de mise en page</a></li>
+    <li><a href="#keys">5. Clés &amp; contentType</a></li>
+    <li><a href="#state">6. État &amp; défilement</a></li>
+    <li><a href="#pagination">7. Pagination infinie</a></li>
+    <li><a href="#interactions">8. Interactions</a></li>
+    <li><a href="#animations">9. Animations</a></li>
+    <li class="sub"><a href="#anim-item">9.1 animateItem</a></li>
+    <li class="sub"><a href="#anim-demo">9.2 Démo interactive</a></li>
+    <li class="sub"><a href="#anim-specs">9.3 Specs personnalisées</a></li>
+    <li class="sub"><a href="#anim-scroll">9.4 Défilement animé</a></li>
+    <li class="sub"><a href="#anim-expand">9.5 Déplier / replier</a></li>
+    <li class="sub"><a href="#anim-stagger">9.6 Entrée en cascade</a></li>
+    <li class="sub"><a href="#anim-scrollfx">9.7 Effets liés au scroll</a></li>
+    <li class="sub"><a href="#anim-shimmer">9.8 Shimmer</a></li>
+    <li class="sub"><a href="#anim-swipe">9.9 Swipe animé</a></li>
+    <li class="sub"><a href="#anim-recap">9.10 Récapitulatif</a></li>
+    <li><a href="#perf">10. Performance &amp; pièges</a></li>
+    <li><a href="#cheatsheet">11. Aide-mémoire</a></li>
+  </ol>
+  <div class="tools">
+    <button class="btn primary" id="saveBtn">⬇ Enregistrer (.html)</button>
+    <button class="btn" onclick="window.print()">🖨 Imprimer / PDF</button>
+    <button class="btn" id="themeBtn">◐ Thème</button>
+  </div>
+</nav>
+
+<main>
+<header class="hero">
+  <div class="eyebrow">Jetpack Compose · Tutoriel</div>
+  <h1>Maîtriser <code style="font-size:.9em">LazyColumn</code></h1>
+  <p class="lead">Des bases au rendu fluide : le DSL, les clés, l'état de défilement, la pagination, le swipe, et toutes les animations disponibles — avec des exemples prêts à copier.</p>
+  <p style="font-size:14px;color:var(--muted)">Versions de référence : Compose BOM 2024.09+ (foundation 1.7+, Material 3 1.3+). Les API marquées <span class="pill">1.7+</span> n'existent pas dans les versions antérieures.</p>
+</header>
+
+<!-- 1 -->
+<h2 id="intro"><span class="num">1</span>Pourquoi LazyColumn ?</h2>
+<p><code>LazyColumn</code> est l'équivalent Compose du <code>RecyclerView</code>. Contrairement à une <code>Column</code> avec <code>Modifier.verticalScroll()</code> qui compose et mesure <strong>tous</strong> ses enfants, <code>LazyColumn</code> ne compose que les éléments <strong>visibles à l'écran</strong> (plus un petit tampon). Les éléments qui sortent de l'écran sont libérés et leurs nœuds sont réutilisés.</p>
+
+<figure>
+<svg viewBox="0 0 760 360" role="img" aria-label="Comparaison Column et LazyColumn : seuls les éléments visibles sont composés">
+  <!-- Column -->
+  <text x="170" y="24" text-anchor="middle" class="s-text" font-weight="700" font-size="15">Column + verticalScroll</text>
+  <g>
+    <rect x="80" y="40" width="180" height="300" rx="6" fill="none" class="s-border" stroke-dasharray="4 4"/>
+    <g id="colItems"></g>
+  </g>
+  <rect x="70" y="110" width="200" height="150" rx="14" fill="none" class="st-accent" stroke-width="3"/>
+  <text x="285" y="190" class="s-accent" font-size="12" font-weight="600">écran</text>
+  <text x="170" y="356" text-anchor="middle" class="s-red" font-size="13" font-weight="600">10 / 10 éléments composés</text>
+  <!-- LazyColumn -->
+  <text x="560" y="24" text-anchor="middle" class="s-text" font-weight="700" font-size="15">LazyColumn</text>
+  <rect x="470" y="40" width="180" height="300" rx="6" fill="none" class="s-border" stroke-dasharray="4 4"/>
+  <g id="lazyItems"></g>
+  <rect x="460" y="110" width="200" height="150" rx="14" fill="none" class="st-accent" stroke-width="3"/>
+  <text x="675" y="190" class="s-accent" font-size="12" font-weight="600">écran</text>
+  <text x="560" y="356" text-anchor="middle" class="s-green" font-size="13" font-weight="600">≈ 5 / 10 éléments composés</text>
+  <!-- légende -->
+  <rect x="330" y="140" width="14" height="14" rx="3" class="s-accent-soft st-accent"/>
+  <text x="350" y="152" class="s-muted" font-size="12">composé</text>
+  <rect x="330" y="166" width="14" height="14" rx="3" fill="none" class="s-border" stroke-dasharray="3 2"/>
+  <text x="350" y="178" class="s-muted" font-size="12">non composé</text>
+</svg>
+<figcaption>Avec <code>LazyColumn</code>, seul le contenu dans (ou près de) la fenêtre visible existe réellement. 10 000 éléments coûtent autant que 10.</figcaption>
+</figure>
+
+<div class="table-wrap"><table>
+<tr><th></th><th>Column + verticalScroll</th><th>LazyColumn</th></tr>
+<tr><td>Composition</td><td>Tous les enfants</td><td>Uniquement les visibles</td></tr>
+<tr><td>Idéal pour</td><td>Formulaires, écrans courts, contenu fixe</td><td>Listes longues, dynamiques, flux de données</td></tr>
+<tr><td>API</td><td>Composables enfants classiques</td><td>DSL <code>item</code> / <code>items</code></td></tr>
+<tr><td>Animations d'items</td><td>Manuelles</td><td><code>Modifier.animateItem()</code> intégré</td></tr>
+</table></div>
+
+<!-- 2 -->
+<h2 id="premier"><span class="num">2</span>Premier exemple</h2>
+<p>Dépendances (avec le BOM Compose) :</p>
+<pre class="src" data-lang="Gradle (KTS)">dependencies {
+    implementation(platform("androidx.compose:compose-bom:2024.09.00"))
+    implementation("androidx.compose.foundation:foundation")   // LazyColumn
+    implementation("androidx.compose.material3:material3")     // Card, SwipeToDismissBox…
+}</pre>
+<p>Une liste minimale de contacts :</p>
+<pre class="src" data-lang="Kotlin">data class Contact(val id: Long, val name: String, val email: String)
+
+@Composable
+fun ContactList(contacts: List&lt;Contact&gt;, modifier: Modifier = Modifier) {
+    LazyColumn(modifier = modifier.fillMaxSize()) {
+        items(contacts, key = { it.id }) { contact -&gt;
+            ContactRow(contact)
+        }
+    }
+}
+
+@Composable
+fun ContactRow(contact: Contact) {
+    ListItem(
+        headlineContent = { Text(contact.name) },
+        supportingContent = { Text(contact.email) },
+        leadingContent = {
+            Box(
+                Modifier.size(40.dp).clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.primaryContainer),
+                contentAlignment = Alignment.Center
+            ) { Text(contact.name.take(1)) }
+        }
+    )
+    HorizontalDivider()
+}</pre>
+<div class="callout tip"><div class="title">💡 Tip</div><p>Gardez les composables d'item (<code>ContactRow</code>) dans des fonctions séparées et passez-leur des données <strong>stables</strong> (data class immuables, <code>List</code> immuable ou <code>@Immutable</code>). Compose pourra alors sauter leur recomposition.</p></div>
+
+<!-- 3 -->
+<h2 id="dsl"><span class="num">3</span>Le DSL LazyListScope</h2>
+<p>Le bloc de contenu de <code>LazyColumn</code> n'est <strong>pas</strong> un composable : c'est un <code>LazyListScope</code>. On y décrit les éléments avec quatre fonctions principales.</p>
+
+<figure>
+<svg viewBox="0 0 760 330" role="img" aria-label="Anatomie d'une LazyColumn : item, stickyHeader, items, itemsIndexed">
+  <rect x="40" y="10" width="260" height="310" rx="18" class="s-surface2"/>
+  <rect x="55" y="25" width="230" height="34" rx="6" class="s-accent"/>
+  <text x="170" y="47" text-anchor="middle" fill="#fff" font-size="13" font-weight="600">En-tête du profil</text>
+  <rect x="55" y="68" width="230" height="24" rx="4" class="s-amber-soft"/>
+  <text x="65" y="85" class="s-text" font-size="12" font-weight="700">A</text>
+  <rect x="55" y="98" width="230" height="30" rx="6" class="s-surface"/><text x="65" y="118" class="s-text" font-size="12">Alice</text>
+  <rect x="55" y="132" width="230" height="30" rx="6" class="s-surface"/><text x="65" y="152" class="s-text" font-size="12">Antoine</text>
+  <rect x="55" y="168" width="230" height="24" rx="4" class="s-amber-soft"/>
+  <text x="65" y="185" class="s-text" font-size="12" font-weight="700">B</text>
+  <rect x="55" y="198" width="230" height="30" rx="6" class="s-surface"/><text x="65" y="218" class="s-text" font-size="12">Bastien</text>
+  <rect x="55" y="232" width="230" height="30" rx="6" class="s-surface"/><text x="65" y="252" class="s-text" font-size="12">Béatrice</text>
+  <rect x="55" y="270" width="230" height="36" rx="6" class="s-green-soft"/>
+  <text x="170" y="293" text-anchor="middle" class="s-green" font-size="12" font-weight="600">⟳ Chargement…</text>
+  <!-- annotations -->
+  <g font-size="13" class="s-text">
+    <line x1="290" y1="42" x2="360" y2="42" class="st-muted" stroke-dasharray="3 3"/>
+    <text x="370" y="46"><tspan font-family="monospace" font-weight="700">item { }</tspan><tspan class="s-muted"> — un élément unique</tspan></text>
+    <line x1="290" y1="80" x2="360" y2="100" class="st-muted" stroke-dasharray="3 3"/>
+    <line x1="290" y1="180" x2="360" y2="100" class="st-muted" stroke-dasharray="3 3"/>
+    <text x="370" y="104"><tspan font-family="monospace" font-weight="700">stickyHeader { }</tspan><tspan class="s-muted"> — reste collé en haut</tspan></text>
+    <line x1="290" y1="130" x2="360" y2="164" class="st-muted" stroke-dasharray="3 3"/>
+    <line x1="290" y1="230" x2="360" y2="164" class="st-muted" stroke-dasharray="3 3"/>
+    <text x="370" y="168"><tspan font-family="monospace" font-weight="700">items(liste) { }</tspan><tspan class="s-muted"> — un élément par entrée</tspan></text>
+    <text x="370" y="190" class="s-muted" font-size="12">(ou itemsIndexed si l'index est nécessaire)</text>
+    <line x1="290" y1="288" x2="360" y2="288" class="st-muted" stroke-dasharray="3 3"/>
+    <text x="370" y="292"><tspan font-family="monospace" font-weight="700">item { }</tspan><tspan class="s-muted"> — pied de liste / loader</tspan></text>
+  </g>
+</svg>
+<figcaption>On combine librement les blocs : ils s'empilent dans l'ordre d'écriture.</figcaption>
+</figure>
+
+<pre class="src" data-lang="Kotlin">@OptIn(ExperimentalFoundationApi::class) // requis pour stickyHeader selon la version
+@Composable
+fun GroupedContacts(grouped: Map&lt;Char, List&lt;Contact&gt;&gt;, isLoading: Boolean) {
+    LazyColumn {
+        // 1. Un élément unique
+        item(key = "header") {
+            ProfileHeader()
+        }
+
+        // 2. Sections avec en-têtes collants
+        grouped.forEach { (letter, contactsForLetter) -&gt;
+            stickyHeader(key = "letter_$letter") {
+                Text(
+                    text = letter.toString(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(MaterialTheme.colorScheme.surfaceVariant)
+                        .padding(horizontal = 16.dp, vertical = 6.dp),
+                    style = MaterialTheme.typography.labelLarge
+                )
+            }
+            // 3. Une liste d'éléments
+            items(contactsForLetter, key = { it.id }) { contact -&gt;
+                ContactRow(contact)
+            }
+        }
+
+        // 4. Pied de liste conditionnel
+        if (isLoading) {
+            item(key = "loader") {
+                Box(Modifier.fillMaxWidth().padding(16.dp), Alignment.Center) {
+                    CircularProgressIndicator()
+                }
+            }
+        }
+    }
+}</pre>
+
+<pre class="src" data-lang="Kotlin">// Avec l'index : numérotation, séparateur sauf sur le dernier, etc.
+itemsIndexed(tasks, key = { _, task -&gt; task.id }) { index, task -&gt;
+    TaskRow(position = index + 1, task = task)
+    if (index &lt; tasks.lastIndex) HorizontalDivider()
+}
+
+// Sans liste : générer N éléments
+items(count = 100, key = { it }) { i -&gt; Text("Ligne $i") }</pre>
+
+<div class="callout bad"><div class="title">⛔ Erreur classique</div><p>On ne peut pas appeler un composable directement dans le bloc <code>LazyColumn { }</code>. <code>LazyColumn { Text("Hello") }</code> ne compile pas : il faut <code>LazyColumn { item { Text("Hello") } }</code>.</p></div>
+
+<!-- 4 -->
+<h2 id="params"><span class="num">4</span>Paramètres de mise en page</h2>
+<pre class="src" data-lang="Kotlin">LazyColumn(
+    modifier = Modifier.fillMaxSize(),
+    state = rememberLazyListState(),               // contrôle du défilement
+    contentPadding = PaddingValues(16.dp),         // marge autour du CONTENU
+    reverseLayout = false,                         // true = commence en bas (chat)
+    verticalArrangement = Arrangement.spacedBy(8.dp), // espace ENTRE items
+    horizontalAlignment = Alignment.CenterHorizontally,
+    flingBehavior = ScrollableDefaults.flingBehavior(),
+    userScrollEnabled = true
+) { /* … */ }</pre>
+
+<figure>
+<svg viewBox="0 0 760 300" role="img" aria-label="Différence entre Modifier.padding et contentPadding">
+  <text x="190" y="22" text-anchor="middle" class="s-text" font-weight="700" font-size="14">Modifier.padding(16.dp)</text>
+  <rect x="80" y="36" width="220" height="250" rx="12" class="s-surface2"/>
+  <rect x="100" y="56" width="180" height="210" rx="4" fill="none" class="st-red" stroke-dasharray="4 3"/>
+  <rect x="100" y="40" width="180" height="16" class="s-red-soft"/>
+  <rect x="108" y="20" width="164" height="0"/>
+  <rect x="110" y="56" width="160" height="40" rx="6" class="s-surface" opacity=".55"/>
+  <rect x="110" y="104" width="160" height="40" rx="6" class="s-surface"/>
+  <rect x="110" y="152" width="160" height="40" rx="6" class="s-surface"/>
+  <rect x="110" y="200" width="160" height="40" rx="6" class="s-surface"/>
+  <rect x="110" y="248" width="160" height="18" rx="6" class="s-surface" opacity=".55"/>
+  <text x="190" y="300" text-anchor="middle" class="s-red" font-size="12">Le contenu est coupé net au bord intérieur</text>
+
+  <text x="570" y="22" text-anchor="middle" class="s-text" font-weight="700" font-size="14">contentPadding = PaddingValues(16.dp)</text>
+  <rect x="460" y="36" width="220" height="250" rx="12" class="s-surface2"/>
+  <rect x="470" y="36" width="200" height="16" class="s-green-soft"/>
+  <rect x="476" y="52" width="188" height="40" rx="6" class="s-surface"/>
+  <rect x="476" y="100" width="188" height="40" rx="6" class="s-surface"/>
+  <rect x="476" y="148" width="188" height="40" rx="6" class="s-surface"/>
+  <rect x="476" y="196" width="188" height="40" rx="6" class="s-surface"/>
+  <rect x="476" y="244" width="188" height="42" rx="6" class="s-surface" opacity=".7"/>
+  <line x1="690" y1="92" x2="690" y2="100" class="st-accent" stroke-width="2"/>
+  <text x="696" y="100" class="s-accent" font-size="11">spacedBy</text>
+  <text x="570" y="300" text-anchor="middle" class="s-green" font-size="12">Marge au repos, le contenu défile jusqu'au bord</text>
+</svg>
+<figcaption><code>contentPadding</code> ajoute l'espace au début et à la fin du contenu sans rogner la zone de défilement ; <code>spacedBy</code> ajoute l'espace entre les items.</figcaption>
+</figure>
+
+<div class="callout tip"><div class="title">💡 Tip — edge-to-edge</div><p>Pour un affichage sous les barres système, combinez les insets avec <code>contentPadding</code> : <code>contentPadding = WindowInsets.systemBars.asPaddingValues()</code>, ou utilisez le <code>innerPadding</code> fourni par <code>Scaffold</code>.</p></div>
+
+<div class="callout info"><div class="title">ℹ️ reverseLayout pour un chat</div><p>Avec <code>reverseLayout = true</code>, l'index 0 est en <strong>bas</strong>. Stockez vos messages du plus récent au plus ancien : un nouveau message inséré à l'index 0 apparaît en bas et la liste reste ancrée.</p></div>
+
+<!-- 5 -->
+<h2 id="keys"><span class="num">5</span>Clés &amp; contentType</h2>
+<p>Par défaut, l'état d'un item est lié à sa <strong>position</strong>. Si un élément est inséré en tête, tous les états (<code>remember</code>, cases cochées, champs déroulés…) se décalent. Une <code>key</code> stable lie l'état à l'<strong>identité</strong> de l'élément.</p>
+
+<div class="grid2">
+<div class="card"><h4>❌ Sans clé</h4>
+<pre class="src" data-lang="Kotlin">items(todos) { todo -&gt;
+    var checked by remember { mutableStateOf(false) }
+    // insertion en tête =&gt; la coche
+    // "saute" sur l'élément suivant
+}</pre></div>
+<div class="card"><h4>✅ Avec clé</h4>
+<pre class="src" data-lang="Kotlin">items(todos, key = { it.id }) { todo -&gt;
+    var checked by rememberSaveable {
+        mutableStateOf(false)
+    }
+    // l'état suit l'élément
+}</pre></div>
+</div>
+
+<p>Le paramètre <code>contentType</code> indique à Compose quels items ont la même structure, pour réutiliser plus efficacement leurs nœuds :</p>
+<pre class="src" data-lang="Kotlin">sealed interface FeedEntry {
+    val id: String
+    data class Post(override val id: String, val text: String) : FeedEntry
+    data class Ad(override val id: String, val imageUrl: String) : FeedEntry
+}
+
+LazyColumn {
+    items(
+        items = feed,
+        key = { it.id },
+        contentType = { entry -&gt;
+            when (entry) {
+                is FeedEntry.Post -&gt; "post"
+                is FeedEntry.Ad -&gt; "ad"
+            }
+        }
+    ) { entry -&gt;
+        when (entry) {
+            is FeedEntry.Post -&gt; PostCard(entry)
+            is FeedEntry.Ad -&gt; AdBanner(entry)
+        }
+    }
+}</pre>
+<div class="callout warn"><div class="title">⚠️ Règles des clés</div><p>Les clés doivent être <strong>uniques</strong> dans la liste (sinon crash <code>IllegalArgumentException</code>) et de type sauvegardable dans un <code>Bundle</code> (String, Int, Long, Parcelable…). Évitez l'index comme clé : c'est le comportement par défaut et cela ne résout rien.</p></div>
+
+<!-- 6 -->
+<h2 id="state"><span class="num">6</span>État &amp; défilement</h2>
+<p><code>rememberLazyListState()</code> expose la position de défilement et permet de la piloter. Il survit aux changements de configuration.</p>
+<div class="table-wrap"><table>
+<tr><th>Propriété / méthode</th><th>Rôle</th></tr>
+<tr><td><code>firstVisibleItemIndex</code></td><td>Index du premier item visible</td></tr>
+<tr><td><code>firstVisibleItemScrollOffset</code></td><td>Décalage en px de ce premier item</td></tr>
+<tr><td><code>layoutInfo.visibleItemsInfo</code></td><td>Liste des items visibles (index, key, offset, size)</td></tr>
+<tr><td><code>layoutInfo.totalItemsCount</code></td><td>Nombre total d'items</td></tr>
+<tr><td><code>isScrollInProgress</code></td><td>Un défilement est-il en cours ?</td></tr>
+<tr><td><code>canScrollForward / canScrollBackward</code></td><td>Reste-t-il du contenu dans ce sens ?</td></tr>
+<tr><td><code>scrollToItem(i)</code> / <code>animateScrollToItem(i)</code></td><td>Saut instantané / animé (fonctions <code>suspend</code>)</td></tr>
+</table></div>
+
+<pre class="src" data-lang="Kotlin">@Composable
+fun ArticleList(articles: List&lt;Article&gt;) {
+    val listState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+
+    // derivedStateOf : ne recompose que quand le booléen change,
+    // pas à chaque pixel défilé
+    val showScrollToTop by remember {
+        derivedStateOf { listState.firstVisibleItemIndex &gt; 3 }
+    }
+
+    Box {
+        LazyColumn(state = listState) {
+            items(articles, key = { it.id }) { ArticleCard(it) }
+        }
+        if (showScrollToTop) {
+            SmallFloatingActionButton(
+                onClick = { scope.launch { listState.animateScrollToItem(0) } },
+                modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp)
+            ) { Icon(Icons.Default.KeyboardArrowUp, contentDescription = "Remonter") }
+        }
+    }
+}</pre>
+<div class="callout bad"><div class="title">⛔ À éviter</div><p><code>val show = listState.firstVisibleItemIndex &gt; 3</code> directement dans le corps du composable : la lecture se fait à chaque frame de défilement et provoque une recomposition continue. Toujours encapsuler dans <code>derivedStateOf</code>.</p></div>
+
+<div class="callout tip"><div class="title">💡 Tip — observer le scroll hors composition</div><p>Pour de l'analytique ou des effets de bord, utilisez <code>snapshotFlow</code> :</p>
+<pre class="src" data-lang="Kotlin">LaunchedEffect(listState) {
+    snapshotFlow { listState.firstVisibleItemIndex }
+        .distinctUntilChanged()
+        .collect { index -&gt; analytics.logScrollDepth(index) }
+}</pre></div>
+
+<!-- 7 -->
+<h2 id="pagination"><span class="num">7</span>Pagination infinie</h2>
+<p>Déclencher le chargement de la page suivante quand on approche de la fin :</p>
+<pre class="src" data-lang="Kotlin">@Composable
+fun InfiniteList(
+    items: List&lt;Item&gt;,
+    isLoading: Boolean,
+    onLoadMore: () -&gt; Unit
+) {
+    val listState = rememberLazyListState()
+
+    val shouldLoadMore by remember {
+        derivedStateOf {
+            val info = listState.layoutInfo
+            val lastVisible = info.visibleItemsInfo.lastOrNull()?.index ?: 0
+            info.totalItemsCount &gt; 0 &amp;&amp; lastVisible &gt;= info.totalItemsCount - 5
+        }
+    }
+
+    LaunchedEffect(shouldLoadMore, isLoading) {
+        if (shouldLoadMore &amp;&amp; !isLoading) onLoadMore()
+    }
+
+    LazyColumn(state = listState) {
+        items(items, key = { it.id }) { ItemRow(it) }
+        if (isLoading) {
+            item(key = "loading", contentType = "loading") {
+                LinearProgressIndicator(Modifier.fillMaxWidth().padding(16.dp))
+            }
+        }
+    }
+}</pre>
+<div class="callout info"><div class="title">ℹ️ Paging 3</div><p>Pour une source réseau/base de données, la bibliothèque <code>androidx.paging:paging-compose</code> fournit <code>collectAsLazyPagingItems()</code> :</p>
+<pre class="src" data-lang="Kotlin">val pagingItems = viewModel.pager.collectAsLazyPagingItems()
+
+LazyColumn {
+    items(
+        count = pagingItems.itemCount,
+        key = pagingItems.itemKey { it.id },
+        contentType = pagingItems.itemContentType { "article" }
+    ) { index -&gt;
+        pagingItems[index]?.let { ArticleCard(it) } ?: ArticlePlaceholder()
+    }
+    if (pagingItems.loadState.append is LoadState.Loading) {
+        item { CircularProgressIndicator() }
+    }
+}</pre></div>
+
+<!-- 8 -->
+<h2 id="interactions"><span class="num">8</span>Interactions</h2>
+<h3>Clic sur un item</h3>
+<pre class="src" data-lang="Kotlin">items(contacts, key = { it.id }) { contact -&gt;
+    ContactRow(
+        contact = contact,
+        modifier = Modifier.clickable { onContactClick(contact.id) }
+    )
+}</pre>
+<div class="callout tip"><div class="title">💡 Tip — lambdas stables</div><p>Passez l'<strong>id</strong> plutôt que l'objet, et une lambda de haut niveau (<code>onContactClick: (Long) -&gt; Unit</code>) ; utilisez des références de méthode du ViewModel (<code>viewModel::open</code>) pour éviter des recompositions inutiles.</p></div>
+
+<h3>Pull-to-refresh <span class="pill">M3 1.3+</span></h3>
+<pre class="src" data-lang="Kotlin">@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun RefreshableList(state: UiState, onRefresh: () -&gt; Unit) {
+    PullToRefreshBox(
+        isRefreshing = state.isRefreshing,
+        onRefresh = onRefresh,
+        modifier = Modifier.fillMaxSize()
+    ) {
+        LazyColumn(Modifier.fillMaxSize()) {
+            items(state.items, key = { it.id }) { ItemRow(it) }
+        }
+    }
+}</pre>
+
+<h3>Swipe pour supprimer</h3>
+<p>Voir la version animée complète en <a href="#anim-swipe">section 9.9</a>.</p>
+
+<h3>Liste dans une liste</h3>
+<pre class="src" data-lang="Kotlin">LazyColumn {
+    item {
+        // ✅ Une LazyRow horizontale dans une LazyColumn : OK
+        LazyRow(contentPadding = PaddingValues(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(categories, key = { it.id }) { CategoryChip(it) }
+        }
+    }
+    items(products, key = { it.id }) { ProductRow(it) }
+}</pre>
+<div class="callout bad"><div class="title">⛔ Interdit</div><p>Une <code>LazyColumn</code> dans une <code>Column(Modifier.verticalScroll(...))</code> ou dans une autre <code>LazyColumn</code> sans hauteur fixe : crash <em>« Vertically scrollable component was measured with an infinity maximum height constraints »</em>. Fusionnez plutôt le contenu dans une seule <code>LazyColumn</code> avec plusieurs blocs <code>item</code>/<code>items</code>.</p></div>
+
+<!-- 9 -->
+<h2 id="animations"><span class="num">9</span>Animations</h2>
+<p>La <code>LazyColumn</code> offre une animation native des items, et se combine avec toutes les API d'animation de Compose. Voici l'inventaire complet.</p>
+
+<h3 id="anim-item">9.1 <code>Modifier.animateItem()</code> <span class="pill">1.7+</span></h3>
+<p>Disponible dans le <code>LazyItemScope</code> (le bloc de chaque item), ce modificateur anime automatiquement trois événements :</p>
+
+<figure>
+<svg viewBox="0 0 760 250" role="img" aria-label="Les trois animations de animateItem : apparition, déplacement, disparition">
+  <!-- fadeIn -->
+  <g>
+    <text x="125" y="22" text-anchor="middle" class="s-text" font-weight="700" font-size="14">fadeInSpec</text>
+    <text x="125" y="40" text-anchor="middle" class="s-muted" font-size="12">insertion</text>
+    <rect x="45" y="60" width="160" height="30" rx="6" class="s-surface2"/>
+    <rect x="45" y="98" width="160" height="30" rx="6" class="s-green-soft st-green" stroke-dasharray="4 3"/>
+    <rect x="45" y="98" width="160" height="30" rx="6" class="s-green" opacity=".35"/>
+    <text x="125" y="118" text-anchor="middle" class="s-green" font-size="12" font-weight="600">opacité 0 → 1</text>
+    <rect x="45" y="136" width="160" height="30" rx="6" class="s-surface2"/>
+    <rect x="45" y="174" width="160" height="30" rx="6" class="s-surface2"/>
+  </g>
+  <!-- placement -->
+  <g>
+    <text x="380" y="22" text-anchor="middle" class="s-text" font-weight="700" font-size="14">placementSpec</text>
+    <text x="380" y="40" text-anchor="middle" class="s-muted" font-size="12">réordonnancement</text>
+    <rect x="300" y="60" width="160" height="30" rx="6" class="s-accent-soft st-accent"/>
+    <text x="380" y="80" text-anchor="middle" class="s-accent" font-size="12" font-weight="600">B</text>
+    <rect x="300" y="98" width="160" height="30" rx="6" class="s-surface2"/>
+    <text x="380" y="118" text-anchor="middle" class="s-muted" font-size="12">C</text>
+    <rect x="300" y="136" width="160" height="30" rx="6" class="s-surface2"/>
+    <text x="380" y="156" text-anchor="middle" class="s-muted" font-size="12">D</text>
+    <rect x="300" y="174" width="160" height="30" rx="6" class="s-accent-soft st-accent" stroke-dasharray="4 3" opacity=".5"/>
+    <path d="M470 189 C 520 170, 520 90, 470 75" fill="none" class="st-accent" stroke-width="2.5" marker-end="url(#arr)"/>
+    <text x="500" y="215" class="s-accent" font-size="12">glisse</text>
+  </g>
+  <!-- fadeOut -->
+  <g>
+    <text x="645" y="22" text-anchor="middle" class="s-text" font-weight="700" font-size="14">fadeOutSpec</text>
+    <text x="645" y="40" text-anchor="middle" class="s-muted" font-size="12">suppression</text>
+    <rect x="565" y="60" width="160" height="30" rx="6" class="s-surface2"/>
+    <rect x="565" y="98" width="160" height="30" rx="6" class="s-red-soft st-red" stroke-dasharray="4 3"/>
+    <text x="645" y="118" text-anchor="middle" class="s-red" font-size="12" font-weight="600">opacité 1 → 0</text>
+    <rect x="565" y="136" width="160" height="30" rx="6" class="s-surface2"/>
+    <path d="M555 150 L555 118" class="st-muted" stroke-width="1.5" marker-end="url(#arr2)"/>
+    <rect x="565" y="174" width="160" height="30" rx="6" class="s-surface2"/>
+    <text x="645" y="230" text-anchor="middle" class="s-muted" font-size="11">les voisins remontent (placement)</text>
+  </g>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" class="s-accent"/></marker>
+    <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" class="s-muted"/></marker>
+  </defs>
+</svg>
+<figcaption>Chaque spec peut être personnalisée ou désactivée en passant <code>null</code>.</figcaption>
+</figure>
+
+<pre class="src" data-lang="Kotlin">@Composable
+fun AnimatedTodoList(todos: List&lt;Todo&gt;, onDelete: (Todo) -&gt; Unit) {
+    LazyColumn(
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        items(todos, key = { it.id }) { todo -&gt;      // ⚠️ la key est OBLIGATOIRE
+            TodoCard(
+                todo = todo,
+                onDelete = { onDelete(todo) },
+                modifier = Modifier.animateItem()     // c'est tout !
+            )
+        }
+    }
+}</pre>
+<div class="callout warn"><div class="title">⚠️ Conditions pour que ça marche</div>
+<ul>
+<li>Chaque item doit avoir une <strong><code>key</code></strong> : c'est elle qui permet de savoir qu'un élément a bougé plutôt qu'été remplacé.</li>
+<li>Appliquez <code>animateItem()</code> sur le composable <strong>racine</strong> de l'item.</li>
+<li>La liste doit être <strong>remplacée</strong> par une nouvelle instance (<code>StateFlow&lt;List&gt;</code>, <code>mutableStateListOf</code>…), pas mutée en place sans notification.</li>
+</ul></div>
+<div class="callout info"><div class="title">ℹ️ Migration depuis <code>animateItemPlacement()</code></div><p>Avant Compose 1.7, seul <code>Modifier.animateItemPlacement()</code> (expérimental) existait et n'animait que les déplacements. Il est désormais déprécié : remplacez-le par <code>animateItem(fadeInSpec = null, fadeOutSpec = null)</code> pour un comportement identique, ou par <code>animateItem()</code> pour bénéficier aussi des fondus.</p></div>
+
+<h3 id="anim-demo">9.2 Démo interactive</h3>
+<p>Simulation fidèle au comportement de <code>animateItem()</code> : ajoutez, supprimez ou mélangez les éléments et comparez les types de spec.</p>
+<div class="demo">
+  <div class="phone"><div class="appbar">Mes tâches</div><div class="list" id="demoList"></div></div>
+  <div>
+    <div class="demo-controls">
+      <button class="btn primary" id="dAdd">＋ Ajouter en tête</button>
+      <button class="btn" id="dShuffle">⤨ Mélanger</button>
+      <button class="btn" id="dSort">A→Z Trier</button>
+      <button class="btn" id="dRemove">− Supprimer au hasard</button>
+    </div>
+    <div class="demo-controls">
+      <label>Spec : <select id="dSpec">
+        <option value="spring">spring (défaut)</option>
+        <option value="bouncy">spring bouncy</option>
+        <option value="tween">tween 300ms</option>
+        <option value="none">null (désactivé)</option>
+      </select></label>
+    </div>
+    <pre class="src" data-lang="Kotlin" id="demoCode"></pre>
+  </div>
+</div>
+
+<h3 id="anim-specs">9.3 Specs personnalisées</h3>
+<p>Les trois paramètres acceptent n'importe quelle <code>FiniteAnimationSpec</code> : <code>spring</code>, <code>tween</code>, <code>keyframes</code>, <code>snap</code>.</p>
+<pre class="src" data-lang="Kotlin">Modifier.animateItem(
+    fadeInSpec = tween(durationMillis = 250, easing = LinearOutSlowInEasing),
+    placementSpec = spring(
+        dampingRatio = Spring.DampingRatioMediumBouncy,
+        stiffness = Spring.StiffnessLow,
+        visibilityThreshold = IntOffset.VisibilityThreshold
+    ),
+    fadeOutSpec = tween(durationMillis = 150)
+)
+
+// Uniquement les déplacements (pas de fondu)
+Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null)
+
+// Uniquement les fondus (pas de glissement)
+Modifier.animateItem(placementSpec = null)</pre>
+
+<p>Comparaison des courbes (cliquez pour rejouer) :</p>
+<div class="speed-demo" id="speedDemo">
+  <div class="track" data-spec="spring"><div class="lbl">spring(StiffnessMediumLow) — défaut</div><div class="lane"><div class="dot"></div></div></div>
+  <div class="track" data-spec="bouncy"><div class="lbl">spring(DampingRatioMediumBouncy)</div><div class="lane"><div class="dot"></div></div></div>
+  <div class="track" data-spec="tween"><div class="lbl">tween(300, FastOutSlowInEasing)</div><div class="lane"><div class="dot"></div></div></div>
+  <div class="track" data-spec="linear"><div class="lbl">tween(600, LinearEasing)</div><div class="lane"><div class="dot"></div></div></div>
+</div>
+<p style="margin-top:8px"><button class="btn" id="replaySpeed">▶ Rejouer</button></p>
+
+<div class="callout tip"><div class="title">💡 Tip — quel spec choisir ?</div><p><strong>spring</strong> pour les déplacements (naturel, interruptible sans à-coup si l'utilisateur réordonne vite) ; <strong>tween</strong> court pour les fondus ; un <strong>bouncy</strong> léger seulement pour des interactions ludiques (drag &amp; drop).</p></div>
+
+<h3 id="anim-scroll">9.4 Défilement animé</h3>
+<pre class="src" data-lang="Kotlin">val scope = rememberCoroutineScope()
+
+// Aller à un item, avec un décalage (ex. sous une toolbar)
+scope.launch { listState.animateScrollToItem(index = 42, scrollOffset = -100) }
+
+// Défiler d'une distance en pixels, avec un spec personnalisé
+scope.launch {
+    listState.animateScrollBy(
+        value = 600f,
+        animationSpec = tween(durationMillis = 800, easing = FastOutSlowInEasing)
+    )
+}
+
+// Garder le dernier message visible dans un chat
+LaunchedEffect(messages.size) {
+    if (messages.isNotEmpty()) listState.animateScrollToItem(messages.lastIndex)
+}</pre>
+<div class="callout tip"><div class="title">💡 Tip — bouton « remonter » animé</div>
+<pre class="src" data-lang="Kotlin">AnimatedVisibility(
+    visible = showScrollToTop,
+    enter = fadeIn() + scaleIn(),
+    exit = fadeOut() + scaleOut()
+) {
+    FloatingActionButton(onClick = { scope.launch { listState.animateScrollToItem(0) } }) {
+        Icon(Icons.Default.KeyboardArrowUp, "Remonter")
+    }
+}</pre></div>
+<div class="callout info"><div class="title">ℹ️ Effet « snap »</div><p>Pour que la liste s'aligne sur un item à la fin d'un fling (carrousel vertical) : <code>flingBehavior = rememberSnapFlingBehavior(lazyListState = listState)</code>.</p></div>
+
+<h3 id="anim-expand">9.5 Déplier / replier un item</h3>
+<pre class="src" data-lang="Kotlin">@Composable
+fun FaqItem(question: String, answer: String, modifier: Modifier = Modifier) {
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    val rotation by animateFloatAsState(
+        targetValue = if (expanded) 180f else 0f,
+        label = "chevron"
+    )
+
+    Card(onClick = { expanded = !expanded }, modifier = modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(question, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                Icon(Icons.Default.ExpandMore, null, Modifier.rotate(rotation))
+            }
+            AnimatedVisibility(
+                visible = expanded,
+                enter = expandVertically() + fadeIn(),
+                exit = shrinkVertically() + fadeOut()
+            ) {
+                Text(answer, Modifier.padding(top = 8.dp))
+            }
+        }
+    }
+}
+
+// Dans la liste :
+items(faq, key = { it.id }) { FaqItem(it.q, it.a, Modifier.animateItem()) }</pre>
+<p>Alternative plus simple, quand le contenu change de taille sans apparaître/disparaître :</p>
+<pre class="src" data-lang="Kotlin">Text(
+    text = description,
+    maxLines = if (expanded) Int.MAX_VALUE else 2,
+    modifier = Modifier.animateContentSize(spring(stiffness = Spring.StiffnessMediumLow))
+)</pre>
+<div class="callout tip"><div class="title">💡 Tip</div><p>Avec <code>animateItem()</code> sur l'item, les éléments <strong>suivants</strong> glissent en douceur pendant que l'item se déplie. Combinez <code>rememberSaveable</code> + <code>key</code> pour que l'état « déplié » survive au défilement.</p></div>
+
+<h3 id="anim-stagger">9.6 Entrée en cascade (staggered)</h3>
+<p>Faire apparaître les premiers items l'un après l'autre au premier affichage :</p>
+<pre class="src" data-lang="Kotlin">@Composable
+fun StaggeredEntry(
+    index: Int,
+    modifier: Modifier = Modifier,
+    content: @Composable () -&gt; Unit
+) {
+    // rememberSaveable : ne rejoue pas l'animation quand l'item revient à l'écran
+    var played by rememberSaveable { mutableStateOf(false) }
+    val progress = remember { Animatable(if (played) 1f else 0f) }
+
+    LaunchedEffect(Unit) {
+        if (!played) {
+            delay(index.coerceAtMost(8) * 60L)   // limite le délai cumulé
+            progress.animateTo(1f, tween(400, easing = FastOutSlowInEasing))
+            played = true
+        }
+    }
+
+    Box(
+        modifier.graphicsLayer {
+            alpha = progress.value
+            translationY = (1f - progress.value) * 32.dp.toPx()
+        }
+    ) { content() }
+}
+
+// Utilisation
+itemsIndexed(products, key = { _, p -&gt; p.id }) { index, product -&gt;
+    StaggeredEntry(index, Modifier.animateItem()) { ProductCard(product) }
+}</pre>
+<div class="callout warn"><div class="title">⚠️ Attention</div><p>Lire <code>progress.value</code> <strong>dans</strong> le lambda de <code>graphicsLayer { }</code> (et non en paramètre) : l'animation ne déclenche alors que la phase de dessin, sans recomposition ni re-mesure.</p></div>
+
+<h3 id="anim-scrollfx">9.7 Effets liés au défilement</h3>
+<p><strong>En-tête parallaxe</strong> qui se déplace moins vite et s'estompe :</p>
+<pre class="src" data-lang="Kotlin">val listState = rememberLazyListState()
+
+LazyColumn(state = listState) {
+    item(key = "hero") {
+        Image(
+            painter = painterResource(R.drawable.cover),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(240.dp)
+                .graphicsLayer {
+                    if (listState.firstVisibleItemIndex == 0) {
+                        val offset = listState.firstVisibleItemScrollOffset.toFloat()
+                        translationY = offset * 0.5f                 // parallaxe
+                        alpha = 1f - (offset / size.height).coerceIn(0f, 1f)
+                    }
+                }
+        )
+    }
+    items(articles, key = { it.id }) { ArticleCard(it) }
+}</pre>
+<p><strong>Mise à l'échelle selon la distance au centre</strong> (effet « roue ») :</p>
+<pre class="src" data-lang="Kotlin">itemsIndexed(items, key = { _, it -&gt; it.id }) { index, item -&gt;
+    Card(
+        Modifier.fillMaxWidth().height(80.dp).graphicsLayer {
+            val info = listState.layoutInfo
+            val itemInfo = info.visibleItemsInfo.firstOrNull { it.index == index }
+            if (itemInfo != null) {
+                val viewportCenter = (info.viewportStartOffset + info.viewportEndOffset) / 2f
+                val itemCenter = itemInfo.offset + itemInfo.size / 2f
+                val distance = abs(viewportCenter - itemCenter) / viewportCenter
+                val scale = 1f - (distance * 0.15f).coerceIn(0f, 0.15f)
+                scaleX = scale; scaleY = scale
+                alpha = 1f - (distance * 0.5f).coerceIn(0f, 0.5f)
+            }
+        }
+    ) { Text(item.title, Modifier.padding(16.dp)) }
+}</pre>
+<p><strong>Barre d'application qui se rétracte</strong> (Material 3) :</p>
+<pre class="src" data-lang="Kotlin">@OptIn(ExperimentalMaterial3Api::class)
+val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+
+Scaffold(
+    modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+    topBar = { LargeTopAppBar(title = { Text("Articles") }, scrollBehavior = scrollBehavior) }
+) { padding -&gt;
+    LazyColumn(contentPadding = padding) { items(articles, key = { it.id }) { ArticleCard(it) } }
+}</pre>
+
+<h3 id="anim-shimmer">9.8 Placeholder « shimmer » pendant le chargement</h3>
+<pre class="src" data-lang="Kotlin">@Composable
+fun rememberShimmerBrush(): Brush {
+    val base = MaterialTheme.colorScheme.surfaceVariant
+    val transition = rememberInfiniteTransition(label = "shimmer")
+    val x by transition.animateFloat(
+        initialValue = -400f,
+        targetValue = 1400f,
+        animationSpec = infiniteRepeatable(tween(1200, easing = LinearEasing)),
+        label = "shimmerX"
+    )
+    return Brush.linearGradient(
+        colors = listOf(base, base.copy(alpha = 0.4f), base),
+        start = Offset(x, 0f),
+        end = Offset(x + 400f, 0f)
+    )
+}
+
+@Composable
+fun SkeletonRow(brush: Brush) {
+    Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(48.dp).clip(CircleShape).background(brush))
+        Spacer(Modifier.width(12.dp))
+        Column {
+            Box(Modifier.fillMaxWidth(0.6f).height(14.dp).clip(RoundedCornerShape(4.dp)).background(brush))
+            Spacer(Modifier.height(8.dp))
+            Box(Modifier.fillMaxWidth(0.4f).height(12.dp).clip(RoundedCornerShape(4.dp)).background(brush))
+        }
+    }
+}
+
+// Transition placeholder → contenu
+Crossfade(targetState = uiState.isLoading, label = "content") { loading -&gt;
+    if (loading) {
+        val brush = rememberShimmerBrush()          // une seule transition pour tous
+        LazyColumn(userScrollEnabled = false) { items(8) { SkeletonRow(brush) } }
+    } else {
+        LazyColumn { items(uiState.items, key = { it.id }) { ItemRow(it) } }
+    }
+}</pre>
+<figure>
+<svg viewBox="0 0 760 150" role="img" aria-label="Aperçu animé d'un placeholder shimmer">
+  <defs>
+    <linearGradient id="shim" x1="0" x2="1">
+      <stop offset="0" stop-color="var(--surface-2)"/><stop offset=".5" stop-color="var(--surface)"/><stop offset="1" stop-color="var(--surface-2)"/>
+      <animateTransform attributeName="gradientTransform" type="translate" from="-1 0" to="1 0" dur="1.4s" repeatCount="indefinite"/>
+    </linearGradient>
+  </defs>
+  <g>
+    <circle cx="60" cy="40" r="24" fill="url(#shim)"/>
+    <rect x="100" y="24" width="300" height="12" rx="4" fill="url(#shim)"/>
+    <rect x="100" y="46" width="200" height="10" rx="4" fill="url(#shim)"/>
+    <circle cx="60" cy="110" r="24" fill="url(#shim)"/>
+    <rect x="100" y="94" width="300" height="12" rx="4" fill="url(#shim)"/>
+    <rect x="100" y="116" width="200" height="10" rx="4" fill="url(#shim)"/>
+  </g>
+  <text x="470" y="70" class="s-muted" font-size="13">← Squelettes animés : l'utilisateur perçoit</text>
+  <text x="470" y="90" class="s-muted" font-size="13">un chargement plus court qu'avec un spinner.</text>
+</svg>
+</figure>
+
+<h3 id="anim-swipe">9.9 Swipe-to-dismiss animé <span class="pill">M3</span></h3>
+<pre class="src" data-lang="Kotlin">@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SwipeableTodo(todo: Todo, onDelete: () -&gt; Unit, modifier: Modifier = Modifier) {
+    val dismissState = rememberSwipeToDismissBoxState(
+        confirmValueChange = { value -&gt;
+            if (value == SwipeToDismissBoxValue.EndToStart) { onDelete(); true } else false
+        }
+    )
+
+    SwipeToDismissBox(
+        state = dismissState,
+        modifier = modifier,
+        enableDismissFromStartToEnd = false,
+        backgroundContent = {
+            // La couleur s'intensifie quand le seuil est atteint
+            val color by animateColorAsState(
+                targetValue = if (dismissState.targetValue == SwipeToDismissBoxValue.EndToStart)
+                    MaterialTheme.colorScheme.errorContainer
+                else MaterialTheme.colorScheme.surfaceVariant,
+                label = "bg"
+            )
+            // L'icône grossit quand on dépasse le seuil
+            val iconScale by animateFloatAsState(
+                targetValue = if (dismissState.targetValue == SwipeToDismissBoxValue.EndToStart) 1.3f else 0.8f,
+                label = "icon"
+            )
+            Box(
+                Modifier.fillMaxSize().background(color).padding(horizontal = 24.dp),
+                contentAlignment = Alignment.CenterEnd
+            ) {
+                Icon(Icons.Default.Delete, "Supprimer", Modifier.scale(iconScale))
+            }
+        }
+    ) {
+        TodoCard(todo)
+    }
+}
+
+// Dans la liste : animateItem() fait remonter les voisins après suppression
+items(todos, key = { it.id }) { todo -&gt;
+    SwipeableTodo(todo, onDelete = { viewModel.delete(todo.id) }, Modifier.animateItem())
+}</pre>
+<div class="callout info"><div class="title">ℹ️ Versions récentes de Material 3</div><p>Dans les versions 1.4+, <code>confirmValueChange</code> est déprécié au profit du paramètre <code>onDismiss</code> de <code>SwipeToDismissBox</code>. Le principe reste identique.</p></div>
+<div class="callout tip"><div class="title">💡 Tip — annuler la suppression</div><p>Proposez un <code>Snackbar</code> « Annuler » : supprimez l'élément de la liste, et réinsérez-le si l'utilisateur annule. Grâce à la <code>key</code> et à <code>animateItem()</code>, il réapparaît en fondu à sa place.</p></div>
+
+<h3 id="anim-recap">9.10 Récapitulatif des animations</h3>
+<div class="table-wrap"><table>
+<tr><th>Besoin</th><th>API</th><th>Où l'appliquer</th></tr>
+<tr><td>Apparition / disparition / déplacement d'items</td><td><code>Modifier.animateItem()</code></td><td>Racine de l'item</td></tr>
+<tr><td>Défilement programmatique</td><td><code>animateScrollToItem</code>, <code>animateScrollBy</code></td><td><code>LazyListState</code> + coroutine</td></tr>
+<tr><td>Afficher/masquer une partie d'un item</td><td><code>AnimatedVisibility</code></td><td>Contenu de l'item</td></tr>
+<tr><td>Changement de taille d'un item</td><td><code>Modifier.animateContentSize()</code></td><td>Composable qui change</td></tr>
+<tr><td>Valeur animée (rotation, couleur, échelle)</td><td><code>animate*AsState</code></td><td>Contenu de l'item</td></tr>
+<tr><td>Animation séquencée / contrôlée</td><td><code>Animatable</code> + <code>LaunchedEffect</code></td><td>Entrée en cascade</td></tr>
+<tr><td>Animation en boucle</td><td><code>rememberInfiniteTransition</code></td><td>Shimmer, pulsation</td></tr>
+<tr><td>Basculer entre deux contenus</td><td><code>Crossfade</code>, <code>AnimatedContent</code></td><td>Chargement → liste, vide → liste</td></tr>
+<tr><td>Effets au défilement</td><td><code>graphicsLayer { }</code> + état de liste</td><td>Parallaxe, échelle, opacité</td></tr>
+<tr><td>Alignement après fling</td><td><code>rememberSnapFlingBehavior</code></td><td>Paramètre <code>flingBehavior</code></td></tr>
+<tr><td>Toolbar rétractable</td><td><code>TopAppBarScrollBehavior</code> + <code>nestedScroll</code></td><td><code>Scaffold</code></td></tr>
+</table></div>
+
+<pre class="src" data-lang="Kotlin">// Bonus : AnimatedContent pour l'état vide ↔ liste
+AnimatedContent(
+    targetState = items.isEmpty(),
+    transitionSpec = { fadeIn(tween(300)) togetherWith fadeOut(tween(200)) },
+    label = "emptyState"
+) { isEmpty -&gt;
+    if (isEmpty) EmptyState() else LazyColumn { items(items, key = { it.id }) { ItemRow(it) } }
+}</pre>
+
+<!-- 10 -->
+<h2 id="perf"><span class="num">10</span>Performance &amp; pièges courants</h2>
+<ul class="check">
+<li><strong>Toujours une <code>key</code></strong> stable et unique — indispensable pour l'état et les animations.</li>
+<li><strong><code>contentType</code></strong> quand la liste mélange plusieurs types d'items.</li>
+<li><strong>Testez en mode release</strong> : le mode debug de Compose est beaucoup plus lent et n'est pas représentatif. Ajoutez un <em>Baseline Profile</em>.</li>
+<li><strong>Pas de travail lourd dans l'item</strong> : tri, filtrage et formatage se font dans le ViewModel, ou dans <code>remember(key) { }</code>.</li>
+<li><strong>Lire l'état de scroll dans <code>derivedStateOf</code></strong>, <code>snapshotFlow</code> ou un lambda <code>graphicsLayer { }</code>, jamais directement dans le corps.</li>
+<li><strong>Éviter les items de taille 0</strong> (ex. image qui charge sans taille) : la liste pense que tout tient à l'écran et compose des centaines d'items. Donnez une taille fixe ou un placeholder.</li>
+<li><strong>Données stables</strong> : <code>List</code> issue de <code>kotlinx.collections.immutable</code> ou classes annotées <code>@Immutable</code> / <code>@Stable</code> (ou mode <em>strong skipping</em>, activé par défaut depuis Kotlin 2.0.20).</li>
+<li><strong>Un seul Lazy par axe</strong> : fusionner plutôt qu'imbriquer des listes verticales.</li>
+<li><strong>Images</strong> : Coil <code>AsyncImage</code> avec une taille fixe pour éviter les re-mesures.</li>
+<li><strong>Animations</strong> : <code>graphicsLayer</code> plutôt que <code>Modifier.offset(x.dp)</code> / <code>alpha(x)</code> avec une valeur qui change à chaque frame.</li>
+</ul>
+
+<div class="grid2">
+<div class="card"><h4>❌ Recompose à chaque frame</h4>
+<pre class="src" data-lang="Kotlin">val offset = listState.firstVisibleItemScrollOffset
+Box(Modifier.offset(y = (offset / 2).dp))</pre></div>
+<div class="card"><h4>✅ Seulement la phase de dessin</h4>
+<pre class="src" data-lang="Kotlin">Box(Modifier.graphicsLayer {
+    translationY =
+        listState.firstVisibleItemScrollOffset / 2f
+})</pre></div>
+</div>
+
+<div class="grid2">
+<div class="card"><h4>❌ Tri à chaque recomposition</h4>
+<pre class="src" data-lang="Kotlin">LazyColumn {
+    items(contacts.sortedBy { it.name }) { … }
+}</pre></div>
+<div class="card"><h4>✅ Mémorisé</h4>
+<pre class="src" data-lang="Kotlin">val sorted = remember(contacts) {
+    contacts.sortedBy { it.name }
+}
+LazyColumn { items(sorted, key = { it.id }) { … } }</pre></div>
+</div>
+
+<!-- 11 -->
+<h2 id="cheatsheet"><span class="num">11</span>Aide-mémoire</h2>
+<pre class="src" data-lang="Kotlin">val state = rememberLazyListState()
+
+LazyColumn(
+    state = state,
+    contentPadding = PaddingValues(16.dp),
+    verticalArrangement = Arrangement.spacedBy(8.dp),
+    reverseLayout = false,
+    flingBehavior = rememberSnapFlingBehavior(state)      // optionnel
+) {
+    item(key = "header") { Header() }
+    stickyHeader(key = "section") { SectionTitle() }
+    items(list, key = { it.id }, contentType = { it.type }) { element -&gt;
+        Row(element, Modifier.animateItem())
+    }
+    itemsIndexed(list, key = { _, e -&gt; e.id }) { i, e -&gt; Row(i, e) }
+    item(key = "footer") { Footer() }
+}
+
+// État
+val atTop by remember { derivedStateOf { state.firstVisibleItemIndex == 0 } }
+scope.launch { state.animateScrollToItem(0) }
+
+// Fin de liste
+val nearEnd by remember { derivedStateOf {
+    (state.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0) &gt;=
+        state.layoutInfo.totalItemsCount - 5
+} }</pre>
+
+<div class="grid2">
+<div class="card"><h4>Les cousins de LazyColumn</h4>
+<p style="font-size:14px;margin:0"><code>LazyRow</code> (horizontal), <code>LazyVerticalGrid</code> / <code>LazyHorizontalGrid</code> (grilles), <code>LazyVerticalStaggeredGrid</code> (Pinterest), <code>HorizontalPager</code> / <code>VerticalPager</code> (pages). Ils partagent le même DSL et <code>animateItem()</code>.</p></div>
+<div class="card"><h4>Pour aller plus loin</h4>
+<p style="font-size:14px;margin:0">Documentation officielle : <a href="https://developer.android.com/develop/ui/compose/lists">developer.android.com/develop/ui/compose/lists</a> et <a href="https://developer.android.com/develop/ui/compose/animation/introduction">…/compose/animation</a>.</p></div>
+</div>
+
+<footer>Tutoriel LazyColumn · Jetpack Compose · Document autonome : enregistrez-le avec le bouton « Enregistrer » ou Ctrl/Cmd + S, il fonctionne hors ligne.</footer>
+</main>
+</div>
+
+<script>
+(function(){
+  var PRISTINE = document.documentElement.outerHTML;
+  /* ---------- Coloration syntaxique Kotlin minimale ---------- */
+  var KW = "fun|val|var|if|else|when|is|in|return|for|while|data|class|sealed|interface|object|override|private|import|package|true|false|null|by|as|try|catch|suspend|it|this|super|const|enum|companion|lateinit|internal|open|abstract";
+  var re = new RegExp(
+    "(\\/\\/[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/)" +            // 1 commentaire
+    "|(\"(?:\\\\.|[^\"\\\\])*\")" +                       // 2 chaîne
+    "|(@[A-Za-z_]\\w*)" +                                 // 3 annotation
+    "|\\b(\\d+(?:\\.\\d+)?(?:f|L|\\.dp|\\.sp)?)" +        // 4 nombre
+    "|\\b(" + KW + ")\\b" +                               // 5 mot-clé
+    "|\\b([A-Z]\\w*)", "g");                              // 6 type / composable
+  function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+  function highlight(src){
+    var out="", last=0, m; re.lastIndex=0;
+    while((m=re.exec(src))){
+      out+=esc(src.slice(last,m.index));
+      var cls = m[1]?"c":m[2]?"s":m[3]?"a":m[4]?"n":m[5]?"k":"t";
+      out+='<span class="tk-'+cls+'">'+esc(m[0])+'</span>';
+      last=re.lastIndex;
+    }
+    return out+esc(src.slice(last));
+  }
+  function wrap(pre){
+    if(pre.dataset.done) return;
+    pre.dataset.done="1";
+    var lang = pre.getAttribute("data-lang")||"Kotlin";
+    var text = pre.textContent;
+    var box = document.createElement("div"); box.className="codeblock";
+    var bar = document.createElement("div"); bar.className="bar";
+    bar.innerHTML = "<span>"+lang+"</span>";
+    var btn = document.createElement("button"); btn.className="copy"; btn.textContent="Copier";
+    btn.onclick=function(){
+      var t = pre.textContent;
+      (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){
+        btn.textContent="Copié ✓"; setTimeout(function(){btn.textContent="Copier";},1500);
+      },function(){
+        var ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();
+        try{document.execCommand("copy");btn.textContent="Copié ✓";}catch(e){}
+        ta.remove(); setTimeout(function(){btn.textContent="Copier";},1500);
+      });
+    };
+    bar.appendChild(btn);
+    pre.parentNode.insertBefore(box, pre);
+    box.appendChild(bar); box.appendChild(pre);
+    if(lang.indexOf("Kotlin")===0||lang.indexOf("Gradle")===0) pre.innerHTML = highlight(text);
+  }
+  window.__wrap = wrap;
+  document.querySelectorAll("pre.src").forEach(wrap);
+
+  /* ---------- Illustration Column vs LazyColumn ---------- */
+  var NS="http://www.w3.org/2000/svg";
+  function mk(tag, attrs){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);return e;}
+  var col=document.getElementById("colItems"), lazy=document.getElementById("lazyItems");
+  for(var i=0;i<10;i++){
+    var y=46+i*29;
+    col.appendChild(mk("rect",{x:88,y:y,width:164,height:24,rx:4,"class":"s-accent-soft st-accent"}));
+    var t=mk("text",{x:98,y:y+16,"font-size":11,"class":"s-text"});t.textContent="Item "+i;col.appendChild(t);
+    var composed = y+24>100 && y<270;
+    lazy.appendChild(mk("rect", composed?{x:478,y:y,width:164,height:24,rx:4,"class":"s-accent-soft st-accent"}:{x:478,y:y,width:164,height:24,rx:4,fill:"none","class":"s-border","stroke-dasharray":"3 2"}));
+    var t2=mk("text",{x:488,y:y+16,"font-size":11,"class":composed?"s-text":"s-muted"});t2.textContent="Item "+i;lazy.appendChild(t2);
+  }
+
+  /* ---------- Démo interactive animateItem ---------- */
+  var colors=["#3b6fd8","#2f8a57","#c0392b","#a86a00","#7b4fc9","#0f8b8d","#d35400","#5d6d7e"];
+  var names=["Acheter du pain","Appeler Léa","Réviser Compose","Sortir le chien","Payer le loyer","Écrire le rapport","Arroser les plantes","Réserver le train","Lire un chapitre","Faire du sport","Répondre aux mails","Ranger le bureau"];
+  var nextId=1, data=[];
+  for(var j=0;j<5;j++) data.push({id:nextId++, name:names[j]});
+  var listEl=document.getElementById("demoList"), specSel=document.getElementById("dSpec");
+  var specs={
+    spring:{dur:520, ease:"cubic-bezier(.22,1,.36,1)", code:"Modifier.animateItem()"},
+    bouncy:{dur:700, ease:"cubic-bezier(.34,1.56,.64,1)", code:"Modifier.animateItem(\n    placementSpec = spring(\n        dampingRatio = Spring.DampingRatioMediumBouncy,\n        stiffness = Spring.StiffnessLow\n    )\n)"},
+    tween:{dur:300, ease:"cubic-bezier(.4,0,.2,1)", code:"Modifier.animateItem(\n    fadeInSpec = tween(300),\n    placementSpec = tween(300, easing = FastOutSlowInEasing),\n    fadeOutSpec = tween(300)\n)"},
+    none:{dur:0, ease:"linear", code:"// Pas de modificateur, ou :\nModifier.animateItem(\n    fadeInSpec = null,\n    placementSpec = null,\n    fadeOutSpec = null\n)"}
+  };
+  function renderCode(){
+    var pre=document.getElementById("demoCode");
+    var s=specs[specSel.value];
+    pre.textContent="items(todos, key = { it.id }) { todo ->\n    TodoRow(\n        todo = todo,\n        modifier = "+s.code.replace(/\n/g,"\n        ")+"\n    )\n}";
+    if(pre.dataset.done) pre.innerHTML=highlight(pre.textContent); else wrap(pre);
+  }
+  specSel.addEventListener("change",renderCode);
+  function rowFor(item){
+    var el=document.createElement("div"); el.className="demo-item"; el.dataset.id=item.id;
+    el.innerHTML='<div class="av" style="background:'+colors[item.id%colors.length]+'">'+item.name[0]+'</div><span>'+item.name+'</span><button class="x" title="Supprimer">✕</button>';
+    el.querySelector(".x").onclick=function(){ update(function(){ data=data.filter(function(d){return d.id!==item.id;}); }); };
+    return el;
+  }
+  function update(mutate){
+    var s=specs[specSel.value];
+    var before={}; listEl.querySelectorAll(".demo-item").forEach(function(el){ if(!el.dataset.leaving) before[el.dataset.id]=el.getBoundingClientRect().top; });
+    var oldIds=Object.keys(before);
+    mutate();
+    var newIds=data.map(function(d){return String(d.id);});
+    // éléments sortants : fade out en position absolue
+    oldIds.forEach(function(id){
+      if(newIds.indexOf(id)===-1){
+        var el=listEl.querySelector('.demo-item[data-id="'+id+'"]');
+        if(!el) return;
+        el.dataset.leaving="1";
+        el.style.position="absolute"; el.style.left="10px"; el.style.right="10px";
+        el.style.top=(before[id]-listEl.getBoundingClientRect().top+listEl.scrollTop)+"px";
+        if(s.dur){ el.animate([{opacity:1},{opacity:0}],{duration:Math.min(s.dur,300),easing:"ease-out"}).onfinish=function(){el.remove();}; }
+        else el.remove();
+      }
+    });
+    // reconstruire l'ordre
+    data.forEach(function(d){
+      var el=listEl.querySelector('.demo-item[data-id="'+d.id+'"]:not([data-leaving])')||rowFor(d);
+      listEl.appendChild(el);
+    });
+    listEl.querySelectorAll(".demo-item[data-leaving]").forEach(function(el){listEl.appendChild(el);});
+    if(!s.dur) return;
+    data.forEach(function(d){
+      var el=listEl.querySelector('.demo-item[data-id="'+d.id+'"]:not([data-leaving])');
+      var top=el.getBoundingClientRect().top, id=String(d.id);
+      if(before[id]!==undefined){
+        var dy=before[id]-top;
+        if(dy) el.animate([{transform:"translateY("+dy+"px)"},{transform:"none"}],{duration:s.dur,easing:s.ease});
+      } else {
+        el.animate([{opacity:0},{opacity:1}],{duration:Math.min(s.dur,350),easing:"ease-out",delay:Math.min(s.dur,350)*.4,fill:"backwards"});
+      }
+    });
+  }
+  data.forEach(function(d){listEl.appendChild(rowFor(d));});
+  document.getElementById("dAdd").onclick=function(){update(function(){data.unshift({id:nextId, name:names[(nextId-1)%names.length]}); nextId++;});};
+  document.getElementById("dShuffle").onclick=function(){update(function(){for(var i=data.length-1;i>0;i--){var k=Math.floor(Math.random()*(i+1));var t=data[i];data[i]=data[k];data[k]=t;}});};
+  document.getElementById("dSort").onclick=function(){update(function(){data.sort(function(a,b){return a.name.localeCompare(b.name,"fr");});});};
+  document.getElementById("dRemove").onclick=function(){if(!data.length)return;update(function(){data.splice(Math.floor(Math.random()*data.length),1);});};
+  renderCode();
+
+  /* ---------- Comparaison des courbes ---------- */
+  var easings={spring:["cubic-bezier(.22,1,.36,1)",700],bouncy:["cubic-bezier(.34,1.56,.64,1)",800],tween:["cubic-bezier(.4,0,.2,1)",300],linear:["linear",600]};
+  function playSpeed(){
+    document.querySelectorAll("#speedDemo .track").forEach(function(tr){
+      var dot=tr.querySelector(".dot"), lane=tr.querySelector(".lane"), e=easings[tr.dataset.spec];
+      var dist=lane.clientWidth-28;
+      dot.animate([{transform:"translateX(0)"},{transform:"translateX("+dist+"px)"}],{duration:e[1],easing:e[0],fill:"forwards"});
+    });
+  }
+  document.getElementById("replaySpeed").onclick=playSpeed;
+  document.getElementById("speedDemo").onclick=playSpeed;
+  setTimeout(playSpeed,600);
+
+  /* ---------- Sommaire actif ---------- */
+  var links=[].slice.call(document.querySelectorAll("nav.toc a"));
+  var targets=links.map(function(a){return document.querySelector(a.getAttribute("href"));});
+  function onScroll(){
+    var idx=0;
+    targets.forEach(function(t,i){ if(t && t.getBoundingClientRect().top<120) idx=i; });
+    links.forEach(function(a,i){a.classList.toggle("active",i===idx);});
+  }
+  window.addEventListener("scroll",onScroll,{passive:true}); onScroll();
+
+  /* ---------- Thème ---------- */
+  var root=document.documentElement;
+  try{ var saved=localStorage.getItem("tuto-theme"); if(saved) root.setAttribute("data-theme",saved);}catch(e){}
+  document.getElementById("themeBtn").onclick=function(){
+    var cur=root.getAttribute("data-theme") || (matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
+    var next=cur==="dark"?"light":"dark"; root.setAttribute("data-theme",next);
+    try{localStorage.setItem("tuto-theme",next);}catch(e){}
+  };
+
+  /* ---------- Enregistrer le document ---------- */
+  document.getElementById("saveBtn").onclick=function(){
+    var html="<!doctype html>\n"+PRISTINE;
+    var blob=new Blob([html],{type:"text/html;charset=utf-8"});
+    var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="tuto-lazycolumn.html";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+  };
+})();
+</script>
+</body>
+</html>
