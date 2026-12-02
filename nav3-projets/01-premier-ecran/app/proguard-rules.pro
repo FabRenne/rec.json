@@ -1,1 +1,1 @@
-# Règles ProGuard du projet (aucune nécessaire pour l'exemple).
+# Aucune règle nécessaire pour cet exemple.

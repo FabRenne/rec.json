@@ -1,4 +1,4 @@
-package fr.exemple.nav3.migration.catalog
+package fr.exemple.nav3.liensprofonds.catalog
 
 import androidx.compose.foundation.clickable
 import androidx.compose.material3.Button
@@ -8,12 +8,12 @@ import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
-import fr.exemple.nav3.migration.AppScreen
-import fr.exemple.nav3.migration.cart.Cart
-import fr.exemple.nav3.migration.navigation.Navigator
+import fr.exemple.nav3.liensprofonds.AppScreen
+import fr.exemple.nav3.liensprofonds.cart.Cart
+import fr.exemple.nav3.liensprofonds.navigation.Navigator
 import kotlinx.serialization.Serializable
 
-// Les clés de la fonctionnalité « catalogue » vivent avec elle.
+// Les clés de la partie « catalogue » sont rangées avec elle, dans ce fichier.
 @Serializable
 data object ProductList : NavKey
 
@@ -22,7 +22,11 @@ data class ProductDetail(val productId: String) : NavKey
 
 private val products = mapOf("p1" to "Casque audio", "p2" to "Clavier mécanique", "p3" to "Souris sans fil")
 
-/** Équivalent de navigation<CatalogGraph> { … } en Navigation 2. */
+/**
+ * Toutes les entrées de la partie « catalogue ».
+ * App.kt l'appelle dans entryProvider { catalogEntries(navigator) }.
+ * (Si vous venez de Navigation 2 : cela remplace navigation<Graphe> { … }.)
+ */
 fun EntryProviderScope<NavKey>.catalogEntries(navigator: Navigator) {
     entry<ProductList> {
         AppScreen("Catalogue", navigator.stack, onBack = { navigator.goBack() }) {

@@ -7,18 +7,27 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Tests locaux (JVM) : la pile est une simple liste, aucun émulateur n'est nécessaire.
- * Lancement : ./gradlew test
+ * TESTS UNITAIRES : ils tournent sur votre ordinateur, sans émulateur, en 1 seconde.
+ *
+ * Pour les lancer dans Android Studio : clic droit sur ce fichier › Run 'NavigatorTest'.
+ * En ligne de commande : ./gradlew test
+ *
+ * Chaque test suit le même schéma, appelé « Préparer / Agir / Vérifier » :
+ *   1. Préparer : on crée une pile de départ ;
+ *   2. Agir     : on appelle une méthode du Navigator ;
+ *   3. Vérifier : assertEquals(attendu, obtenu) échoue si les deux sont différents.
+ *
+ * C'est possible parce que, avec Navigation 3, la pile n'est qu'une simple liste !
  */
 class NavigatorTest {
 
     private fun stackOf(vararg keys: NavKey) = mutableListOf(*keys)
 
-    @Test
+    @Test // ← cette annotation indique à JUnit que la fonction est un test
     fun goTo_ajoute_l_ecran_au_sommet() {
-        val stack = stackOf(Home)
-        Navigator(stack).goTo(Settings)
-        assertEquals(listOf(Home, Settings), stack)
+        val stack = stackOf(Home)                     // 1. Préparer
+        Navigator(stack).goTo(Settings)               // 2. Agir
+        assertEquals(listOf(Home, Settings), stack)   // 3. Vérifier
     }
 
     @Test

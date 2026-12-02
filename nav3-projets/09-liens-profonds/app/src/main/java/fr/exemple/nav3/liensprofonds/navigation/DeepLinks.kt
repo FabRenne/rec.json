@@ -1,16 +1,23 @@
-package fr.exemple.nav3.migration.navigation
+package fr.exemple.nav3.liensprofonds.navigation
 
 import android.net.Uri
 import androidx.navigation3.runtime.NavKey
-import fr.exemple.nav3.migration.cart.Cart
-import fr.exemple.nav3.migration.catalog.ProductDetail
-import fr.exemple.nav3.migration.catalog.ProductList
-import fr.exemple.nav3.migration.home.Home
-import fr.exemple.nav3.migration.profile.Profile
+import fr.exemple.nav3.liensprofonds.cart.Cart
+import fr.exemple.nav3.liensprofonds.catalog.ProductDetail
+import fr.exemple.nav3.liensprofonds.catalog.ProductList
+import fr.exemple.nav3.liensprofonds.home.Home
+import fr.exemple.nav3.liensprofonds.profile.Profile
 
 /**
- * Remplace navDeepLink { } de Navigation 2 : on analyse l'URI et on construit
- * une pile COMPLÈTE, pour que le bouton retour ait un comportement naturel.
+ * Transforme un lien en pile d'écrans.
+ *
+ * Point important : on construit une pile COMPLÈTE, pas seulement l'écran visé.
+ * Pour « produit/p2 », on renvoie [Home, ProductList, ProductDetail("p2")] :
+ * ainsi, le bouton retour mène au catalogue puis à l'accueil, comme si
+ * l'utilisateur y était allé lui-même.
+ *
+ * Un lien se découpe en morceaux :
+ *   nav3demo://produit/p2  → schéma = « nav3demo », morceaux = [produit, p2]
  *
  * Formats acceptés :
  *   nav3demo://produit/p2        https://exemple.com/produit/p2

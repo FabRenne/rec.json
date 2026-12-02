@@ -1,30 +1,44 @@
-# 02-arguments — Passer des arguments
+# 02-arguments — Envoyer des informations à un écran
 
-Projet d'exemple de la **section 5** du tutoriel *Navigation 3 pour Compose*.
+**Niveau :** ⭐ Débutant · **Chapitre 6** du tutoriel `tuto-navigation3-compose.html`
 
-## Ce que montre ce projet
+## 🎯 Ce que vous allez apprendre
 
-- Porter les arguments dans une `data class` clé (`ProductDetail(productId, fromPromo)`)
-- Recevoir la clé typée dans `entry<ProductDetail> { key -> … }`
-- Empiler plusieurs clés du même type avec des arguments différents
-- Écrire le même `entryProvider` avec un simple `when` (constante `UTILISER_DSL`)
+- Mettre des informations **dans une clé** avec une `data class`
+- Récupérer la clé dans `entry<ProductDetail> { key -> … }`
+- Avoir plusieurs fois le même type d'écran dans la pile, avec des informations différentes
 
-## Lancer
+## ▶️ Lancer le projet, pas à pas
 
-1. Ouvrez ce dossier dans Android Studio (*File › Open*).
-2. Laissez Gradle se synchroniser.
-3. Lancez la configuration `app` sur un émulateur ou un appareil (Android 6.0 / API 23 minimum).
+1. Ouvrez **Android Studio**, puis *File › Open…* et choisissez **ce dossier** (`02-arguments`).
+2. Attendez la fin de la synchronisation Gradle (barre de progression en bas). La première fois, ça peut prendre plusieurs minutes.
+3. En haut, choisissez un émulateur dans la liste des appareils. Si la liste est vide, créez-en un : *Tools › Device Manager › +*.
+4. Cliquez sur le bouton vert **▶ Run 'app'**.
 
-En ligne de commande : `./gradlew installDebug`
+## 📖 Visite guidée du code
 
-## À observer
+Les fichiers sont dans `app/src/main/java/fr/exemple/nav3/arguments/`. Lisez-les dans cet ordre :
 
-Ouvrez un produit en promotion puis un produit similaire : deux `ProductDetail` différents s'empilent.
+- `App.kt` : les deux clés en haut, puis `App()`, puis les écrans
 
-## Fichiers principaux
+> `MainActivity.kt` et `Common.kt` sont identiques dans tous les projets : vous pouvez les lire une seule fois.
 
-Package `fr.exemple.nav3.arguments` dans `app/src/main/java/` :
+## 👀 À observer
 
-- `MainActivity.kt`
-- `Common.kt (écran commun + affichage de la pile)`
-- `App.kt`
+- Ouvrez le **Casque audio** (en promo) : la bannière 🎉 s'affiche car `fromPromo = true`.
+- Dans la fiche, touchez un produit similaire : deux `ProductDetail` différents sont dans la pile.
+- Le retour ramène au produit précédent, puis au catalogue.
+
+## 🧪 À vous de jouer
+
+- Ajoutez un paramètre `quantity: Int = 1` à `ProductDetail` et affichez-le dans la fiche.
+- Ajoutez un sixième produit dans `Catalog`.
+- Remplacez `entryProvider { … }` par la version avec `when` donnée en commentaire.
+
+## 🆘 Si ça ne marche pas
+
+- **« Sync failed »** : vérifiez votre connexion Internet, puis *File › Sync Project with Gradle Files*.
+- **Erreur sur la version de Java** : *Settings › Build, Execution, Deployment › Build Tools › Gradle › Gradle JDK* et choisissez la version 17 ou plus.
+- **« SDK 36 not found »** : *Tools › SDK Manager* et installez Android 16 (API 36).
+- **L'appli plante avec « Serializer for class … is not found »** : une clé n'a pas `@Serializable`.
+- **L'appli plante avec « Unknown screen » / « no entry for key »** : vous avez créé une clé sans ajouter son `entry<…>` dans `entryProvider`.

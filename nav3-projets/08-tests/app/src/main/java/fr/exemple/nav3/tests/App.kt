@@ -10,6 +10,21 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import kotlinx.serialization.Serializable
 
+/*
+ * ═══════════════════════════════════════════════════════════════════════════
+ *  PROJET 08 — Tester sa navigation
+ * ═══════════════════════════════════════════════════════════════════════════
+ *
+ *  Un « test » est un petit programme qui vérifie automatiquement que votre code
+ *  fait ce qu'il doit faire. On le relance après chaque modification : s'il
+ *  échoue, on sait tout de suite qu'on a cassé quelque chose.
+ *
+ *  Cette appli est volontairement simple. Le plus intéressant est dans :
+ *    app/src/test/.../NavigatorTest.kt      → tests rapides, sur l'ordinateur
+ *    app/src/androidTest/.../AppUiTest.kt   → tests sur un émulateur, qui cliquent
+ *                                              sur les boutons comme un humain
+ */
+
 @Serializable data object Home : NavKey
 @Serializable data object Settings : NavKey
 @Serializable data object Cart : NavKey

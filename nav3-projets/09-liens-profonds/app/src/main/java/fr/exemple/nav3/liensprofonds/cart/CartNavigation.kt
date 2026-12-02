@@ -1,10 +1,10 @@
-package fr.exemple.nav3.migration.cart
+package fr.exemple.nav3.liensprofonds.cart
 
 import androidx.compose.material3.Text
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
-import fr.exemple.nav3.migration.AppScreen
-import fr.exemple.nav3.migration.navigation.Navigator
+import fr.exemple.nav3.liensprofonds.AppScreen
+import fr.exemple.nav3.liensprofonds.navigation.Navigator
 import kotlinx.serialization.Serializable
 
 @Serializable

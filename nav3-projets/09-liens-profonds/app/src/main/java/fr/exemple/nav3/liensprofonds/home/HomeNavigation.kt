@@ -1,4 +1,4 @@
-package fr.exemple.nav3.migration.home
+package fr.exemple.nav3.liensprofonds.home
 
 import android.content.Intent
 import android.net.Uri
@@ -9,11 +9,11 @@ import androidx.compose.material3.Text
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
-import fr.exemple.nav3.migration.AppScreen
-import fr.exemple.nav3.migration.cart.Cart
-import fr.exemple.nav3.migration.catalog.ProductList
-import fr.exemple.nav3.migration.navigation.Navigator
-import fr.exemple.nav3.migration.profile.Profile
+import fr.exemple.nav3.liensprofonds.AppScreen
+import fr.exemple.nav3.liensprofonds.cart.Cart
+import fr.exemple.nav3.liensprofonds.catalog.ProductList
+import fr.exemple.nav3.liensprofonds.navigation.Navigator
+import fr.exemple.nav3.liensprofonds.profile.Profile
 import kotlinx.serialization.Serializable
 
 @Serializable

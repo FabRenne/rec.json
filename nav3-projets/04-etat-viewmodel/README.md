@@ -1,30 +1,44 @@
-# 04-etat-viewmodel — État des écrans et ViewModel par entrée
+# 04-etat-viewmodel — Garder les données d'un écran (ViewModel)
 
-Projet d'exemple de la **section 7** du tutoriel *Navigation 3 pour Compose*.
+**Niveau :** ⭐⭐ Intermédiaire · **Chapitre 8** du tutoriel `tuto-navigation3-compose.html`
 
-## Ce que montre ce projet
+## 🎯 Ce que vous allez apprendre
 
-- `rememberSaveableStateHolderNavEntryDecorator()` : texte saisi et défilement conservés
-- `rememberViewModelStoreNavEntryDecorator()` : un ViewModel par entrée de la pile
-- Initialiser un ViewModel avec la clé : `viewModel { NoteDetailViewModel(key.noteId) }`
-- Le ViewModel est détruit (`onCleared`) quand l'entrée quitte la pile
+- Pourquoi un texte saisi peut « disparaître », et comment l'éviter avec `rememberSaveable`
+- Ce qu'est un **décorateur** d'entrée
+- Ce qu'est un **ViewModel**, et comment chaque écran de la pile obtient le sien
+- Quand un ViewModel est détruit (`onCleared`)
 
-## Lancer
+## ▶️ Lancer le projet, pas à pas
 
-1. Ouvrez ce dossier dans Android Studio (*File › Open*).
-2. Laissez Gradle se synchroniser.
-3. Lancez la configuration `app` sur un émulateur ou un appareil (Android 6.0 / API 23 minimum).
+1. Ouvrez **Android Studio**, puis *File › Open…* et choisissez **ce dossier** (`04-etat-viewmodel`).
+2. Attendez la fin de la synchronisation Gradle (barre de progression en bas). La première fois, ça peut prendre plusieurs minutes.
+3. En haut, choisissez un émulateur dans la liste des appareils. Si la liste est vide, créez-en un : *Tools › Device Manager › +*.
+4. Cliquez sur le bouton vert **▶ Run 'app'**.
 
-En ligne de commande : `./gradlew installDebug`
+## 📖 Visite guidée du code
 
-## À observer
+Les fichiers sont dans `app/src/main/java/fr/exemple/nav3/etat/`. Lisez-les dans cet ordre :
 
-Les compteurs « créés / détruits » sur la liste montrent le cycle de vie. Logcat : filtre `Nav3`.
+- `App.kt` : le grand commentaire du haut, puis `App()` (les décorateurs), puis `NoteDetailViewModel`
 
-## Fichiers principaux
+> `MainActivity.kt` et `Common.kt` sont identiques dans tous les projets : vous pouvez les lire une seule fois.
 
-Package `fr.exemple.nav3.etat` dans `app/src/main/java/` :
+## 👀 À observer
 
-- `MainActivity.kt`
-- `Common.kt (écran commun + affichage de la pile)`
-- `App.kt`
+- Tapez « projet » dans le filtre, ouvrez une note, revenez : le texte est toujours là.
+- Les compteurs **créés / détruits** en haut de la liste évoluent quand vous ouvrez et fermez des notes.
+- Dans Android Studio, onglet **Logcat**, tapez `Nav3` dans le filtre pour voir les messages.
+
+## 🧪 À vous de jouer
+
+- Remplacez `rememberSaveable` par `remember` dans `NoteListScreen`, et observez ce qui change.
+- Retirez `rememberViewModelStoreNavEntryDecorator()` : les notes partagent alors le même ViewModel ! Observez le numéro affiché.
+
+## 🆘 Si ça ne marche pas
+
+- **« Sync failed »** : vérifiez votre connexion Internet, puis *File › Sync Project with Gradle Files*.
+- **Erreur sur la version de Java** : *Settings › Build, Execution, Deployment › Build Tools › Gradle › Gradle JDK* et choisissez la version 17 ou plus.
+- **« SDK 36 not found »** : *Tools › SDK Manager* et installez Android 16 (API 36).
+- **L'appli plante avec « Serializer for class … is not found »** : une clé n'a pas `@Serializable`.
+- **L'appli plante avec « Unknown screen » / « no entry for key »** : vous avez créé une clé sans ajouter son `entry<…>` dans `entryProvider`.

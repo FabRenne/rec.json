@@ -23,9 +23,18 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 
 /**
- * Squelette d'écran commun à tous les exemples :
- * - une barre de titre avec un bouton retour optionnel ;
- * - en bas, l'état actuel de la pile de navigation, pour voir ce qui se passe.
+ * ⚠️ Ce fichier ne contient PAS de navigation : c'est juste un « gabarit » d'écran
+ * réutilisé par tous les exemples, pour que le code de navigation reste court.
+ *
+ * Il affiche :
+ *  - en haut : une barre avec un titre et, si [onBack] n'est pas null, une flèche retour ;
+ *  - au milieu : le contenu de l'écran ([content]) ;
+ *  - en bas : l'état actuel de la pile ([stack]), pour VOIR la navigation en direct.
+ *
+ * Exemple d'utilisation :
+ *     AppScreen(title = "Accueil", stack = backStack) {
+ *         Text("Bonjour")
+ *     }
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -51,6 +60,7 @@ fun AppScreen(
         bottomBar = {
             if (stack != null) {
                 Surface(tonalElevation = 3.dp) {
+                    // Exemple d'affichage : « Pile : Home › Settings »
                     Text(
                         text = "Pile : " + stack.joinToString(" › "),
                         modifier = Modifier

@@ -11,7 +11,16 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * Tests d'interface (émulateur ou appareil) : ./gradlew connectedAndroidTest
+ * TESTS D'INTERFACE : ils lancent la vraie appli sur un émulateur (ou un téléphone
+ * branché) et cliquent sur les boutons comme le ferait un utilisateur.
+ *
+ * Lancement : démarrez un émulateur, puis clic droit sur ce fichier › Run 'AppUiTest'.
+ * En ligne de commande : ./gradlew connectedAndroidTest
+ *
+ *   onNodeWithText("…")  → trouve l'élément qui affiche ce texte
+ *   performClick()       → clique dessus
+ *   assertIsDisplayed()  → vérifie qu'il est visible (sinon, le test échoue)
+ *   Espresso.pressBack() → appuie sur le bouton retour du téléphone
  */
 @RunWith(AndroidJUnit4::class)
 class AppUiTest {

@@ -1,8 +1,10 @@
-package fr.exemple.nav3.migration.navigation
+package fr.exemple.nav3.liensprofonds.navigation
 
 import androidx.navigation3.runtime.NavKey
 
+/** Version simplifiée du Navigator du projet 03. */
 class Navigator(private val backStack: MutableList<NavKey>) {
+    /** La pile en lecture seule (pour l'afficher en bas des écrans). */
     val stack: List<NavKey> get() = backStack
 
     fun goTo(key: NavKey) {

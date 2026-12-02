@@ -1,13 +1,19 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Catalogue de versions : on écrit ici, UNE SEULE FOIS, le nom et la version
+# de chaque bibliothèque. Les fichiers build.gradle.kts y font référence avec
+# « libs.xxx ». Pour mettre à jour une bibliothèque, on change juste le numéro.
+# ─────────────────────────────────────────────────────────────────────────────
+
 [versions]
-agp = "8.12.0"
-kotlin = "2.2.21"
-composeBom = "2025.09.00"
-activityCompose = "1.11.0"
-lifecycle = "2.10.0"
-nav3 = "1.0.0"
-material3AdaptiveNav3 = "1.3.0"
-kotlinxSerialization = "1.9.0"
-junit = "4.13.2"
+agp = "8.12.0"                 # Android Gradle Plugin : l'outil qui fabrique l'appli
+kotlin = "2.2.21"              # Le langage Kotlin
+composeBom = "2025.09.00"      # « BOM » = liste de versions compatibles de Jetpack Compose
+activityCompose = "1.11.0"     # Permet d'afficher du Compose dans une Activity
+lifecycle = "2.10.0"           # ViewModel et cycle de vie
+nav3 = "1.0.0"                 # ★ Navigation 3
+material3AdaptiveNav3 = "1.3.0"  # Mises en page tablette (projet 06)
+kotlinxSerialization = "1.9.0" # Sauvegarde des clés de navigation
+junit = "4.13.2"               # Tests (projet 08)
 androidxTestExt = "1.3.0"
 espresso = "3.7.0"
 
@@ -20,8 +26,10 @@ androidx-compose-material-icons-core = { module = "androidx.compose.material:mat
 androidx-compose-ui-test-junit4 = { module = "androidx.compose.ui:ui-test-junit4" }
 androidx-compose-ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest" }
 
+# ★ Les deux bibliothèques de Navigation 3
 androidx-navigation3-runtime = { module = "androidx.navigation3:navigation3-runtime", version.ref = "nav3" }
 androidx-navigation3-ui = { module = "androidx.navigation3:navigation3-ui", version.ref = "nav3" }
+
 androidx-lifecycle-viewmodel-navigation3 = { module = "androidx.lifecycle:lifecycle-viewmodel-navigation3", version.ref = "lifecycle" }
 androidx-lifecycle-viewmodel-compose = { module = "androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycle" }
 androidx-lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
